@@ -43,6 +43,9 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Astralane tips below 0.001 SOL in `ladder` and `flow` (2 Dec 2026, build `e5fbcf757328`).** A bundle's tip now
+  stays in your `astralane_bundle_tip_min/max_lamports` (from 10 000 — a VIP key's minimum); before, the hot modes
+  raised it to 1 000 000, the free tier's minimum.
 - **Astralane Ashburn (1 Dec 2026).** `astralane_region`, `astralane_bundle_region` and the rows' regions take `ash2` —
   Astralane's Ashburn. It is used only when you pick it: `rotate` and all regions at once leave it out (11 regions), so a
   bot far from the US does not send part of its bundles there.
@@ -285,6 +288,9 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Чаевые Astralane меньше 0,001 SOL в `ladder` и `flow` (02.12.2026, сборка `e5fbcf757328`).** Чаевые пакета
+  держатся в ваших `astralane_bundle_tip_min/max_lamports` (от 10 000 — минимум VIP-ключа); раньше горячие режимы
+  поднимали их до 1 000 000, минимума бесплатного тарифа.
 - **Astralane Ashburn (01.12.2026).** В `astralane_region`, `astralane_bundle_region` и в регионах строк можно указать
   `ash2` — Ashburn у Astralane. Он берётся, только если выбран явно: `rotate` и «все регионы сразу» его не включают
   (11 регионов), чтобы бот далеко от США не слал туда часть пакетов.
