@@ -196,7 +196,8 @@ astralane_min_priority_fee = "{astralane_min_prio}" # Astralane min priority fee
 astralane_max_priority_fee = "{astralane_max_prio}" # Astralane max priority fee
 astralane_cooldown_ms = "{astralane_cooldown_ms}" # Astralane loop interval in ms
 astralane_region = "auto" # Astralane sends and bundles go to one region: auto = the nearest to your server (measured at start),
-                            # or fr, fr2, ams, ams2, lon, ny, la, jp, sg, lim, lit; rotate = all regions by turn (from build 033b82fd9869)
+                            # or fr, fr2, ams, ams2, lon, ny, la, jp, sg, lim, lit, ash2 (Ashburn: only when named, from 2622a02a18e2);
+                            # rotate = all regions by turn but ash2 (from build 033b82fd9869)
 # astralane_all_endpoints = true # plain Astralane sends to every region each time (before 033b82fd9869: always; Astralane warns about it)
 
 astralane_bundle = false # Astralane bundles (sendBundle with revert protection): a miss is dropped and costs nothing
