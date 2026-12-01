@@ -43,8 +43,8 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
-- **Astralane Ashburn (1 Dec 2026).** ,  and the rows' regions take  —
-  Astralane's Ashburn. It is used only when you pick it:  and all regions at once leave it out (11 regions), so a
+- **Astralane Ashburn (1 Dec 2026).** `astralane_region`, `astralane_bundle_region` and the rows' regions take `ash2` —
+  Astralane's Ashburn. It is used only when you pick it: `rotate` and all regions at once leave it out (11 regions), so a
   bot far from the US does not send part of its bundles there.
 - **Archer and ZeroFi (28 Nov 2026).** Routes can go through two more venues: Archer, an on-chain exchange where market
   makers post books of price levels, and ZeroFi, a market maker's pools at its own quoted price. Both are quoted to the
@@ -285,8 +285,8 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
-- **Astralane Ashburn (01.12.2026).** В ,  и в регионах строк можно указать
-   — Ashburn у Astralane. Он берётся, только если выбран явно:  и «все регионы сразу» его не включают
+- **Astralane Ashburn (01.12.2026).** В `astralane_region`, `astralane_bundle_region` и в регионах строк можно указать
+  `ash2` — Ashburn у Astralane. Он берётся, только если выбран явно: `rotate` и «все регионы сразу» его не включают
   (11 регионов), чтобы бот далеко от США не слал туда часть пакетов.
 - **Archer и ZeroFi (28.11.2026).** Маршруты могут идти ещё через две площадки: Archer — биржа в сети, где маркет-мейкеры
   выставляют книги ценовых уровней, и ZeroFi — пулы маркет-мейкера по его собственной цене. Расчёт до единицы, как
