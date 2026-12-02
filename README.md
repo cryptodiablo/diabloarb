@@ -43,6 +43,13 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Harmonic's thin transaction, token accounts without Geyser (2 Dec 2026, build `968bf1b776f1`).**
+  `harmonic_bundle_thin = true` (off by default) gives Harmonic a transaction of its own: the shot's top coin, its best
+  one or two routes and a compute-unit limit for those alone. Harmonic is paid per CU of the limit, so the small
+  transaction pays less (`markets`) or ranks higher (`ladder`/`flow`), and smaller wins clear its profit floor. Every
+  other lane sends the whole shot as before ([USER_CONFIG](USER_CONFIG.md), `harmonic_bundle`). Fixed: in `markets`
+  without Geyser a token account the bot closed and made again was never seen, and its coin waited until a restart.
+  The SDK ([sdk/README.md](sdk/README.md)) now describes the executor's windows for Dex 17–32.
 - **Astralane tips below 0.001 SOL in `ladder` and `flow` (2 Dec 2026, build `e5fbcf757328`).** A bundle's tip now
   stays in your `astralane_bundle_tip_min/max_lamports` (from 10 000 — a VIP key's minimum); before, the hot modes
   raised it to 1 000 000, the free tier's minimum.
@@ -288,6 +295,13 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Тонкая транзакция для Harmonic, счета монет без Geyser (02.12.2026, сборка `968bf1b776f1`).**
+  `harmonic_bundle_thin = true` (по умолчанию выключено) даёт Harmonic свою транзакцию: лучшая монета выстрела, её
+  один-два лучших маршрута и предел вычислений только под них. Harmonic берёт плату за каждую единицу предела, поэтому
+  маленькая транзакция платит меньше (`markets`) или стоит выше в очереди (`ladder`/`flow`), и проходят выигрыши
+  поменьше. Остальные каналы шлют выстрел целиком, как раньше ([USER_CONFIG](USER_CONFIG.md), `harmonic_bundle`).
+  Исправлено: в `markets` без Geyser счёт монеты, который бот закрыл и создал снова, оставался невидимым, и монета
+  ждала до перезапуска. В SDK ([sdk/README.md](sdk/README.md)) описаны окна исполнителя для Dex 17–32.
 - **Чаевые Astralane меньше 0,001 SOL в `ladder` и `flow` (02.12.2026, сборка `e5fbcf757328`).** Чаевые пакета
   держатся в ваших `astralane_bundle_tip_min/max_lamports` (от 10 000 — минимум VIP-ключа); раньше горячие режимы
   поднимали их до 1 000 000, минимума бесплатного тарифа.

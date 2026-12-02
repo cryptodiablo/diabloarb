@@ -3,9 +3,12 @@
   "description": "DiabloArb arbitrage executor: finds and executes the most profitable route over the listed swap windows at execution time, with an optional flash loan from the DiabloArb vault. Raw little-endian byte layout (NOT Anchor/Borsh: list lengths are u8 counters in the header). Field-by-field explanation: README.md.",
   "program_id": "DiabLokxisGR8P4Qqp2QL6PmBhhVsdzPstCE4WoLxc5z",
   "deployed": {
-    "date": "2026-10-03",
-    "elf_sha256_first_374536_bytes": "a6d03e003bd69a78c310afa8aa8d11d68764bd89e79b8231fc8b3b60a6a0d6c0",
-    "upgradeable": true
+    "date": "2026-11-27",
+    "time_utc": "2026-11-27T21:05Z",
+    "slot": 474694627,
+    "elf_sha256_first_659160_bytes": "1a6c708ff916c18d013d33909ca6285114bf0d90cba7ef650266ac761404310c",
+    "upgradeable": true,
+    "note": "the ELF in the network now (the last upgrade); every upgrade with its date, slot and SHA-256: README section 11"
   },
   "encoding": "little-endian; u8/u16/u32/u64 unsigned, i64 signed; no padding; no length prefixes except the u8 counters named in each header",
   "constants": {
@@ -75,12 +78,28 @@
       { "value": 13, "name": "TokenSwap", "programs": ["SwaPpA9LAaLfeLi3a68M4DjnLqgtticKg6CnyNwgAC8", "9W959DqEETiGZocYWCQPaJ6sBmUzgfxXfqGeTEdp3aQP"], "note": "SPL Token Swap and Orca v2" },
       { "value": 14, "name": "MeteoraDbc", "programs": ["dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN"], "note": "Dynamic Bonding Curve; A = base" },
       { "value": 15, "name": "Tessera", "programs": ["TessVdML9pBGgG9yGks7o4HewRaXVAMuoVj4x83GLQH"], "note": "Tessera V, a market maker's pool; A/B as the pool names them; reachable only from a program (through the executor)" },
-      { "value": 16, "name": "JupiterPerps", "programs": ["PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu"], "note": "Jupiter Perpetuals pool (JLP), swap2 at oracle prices; direction = the custodies' order in the window" }
+      { "value": 16, "name": "JupiterPerps", "programs": ["PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu"], "note": "Jupiter Perpetuals pool (JLP), swap2 at oracle prices; direction = the custodies' order in the window" },
+      { "value": 17, "name": "HyloMint", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo Exchange, an exogenous pair: mint_levercoin_exo, collateral -> its levercoin at the oracle price. Dex 17-28: the id is the instruction and the direction (A_TO_B is not read); README 6.17" },
+      { "value": 18, "name": "HyloRedeem", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, an exogenous pair: redeem_levercoin_exo, levercoin -> collateral" },
+      { "value": 19, "name": "HyloStableMint", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, an exogenous pair: mint_stablecoin_exo, collateral -> hyUSD" },
+      { "value": 20, "name": "HyloStableRedeem", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, an exogenous pair: redeem_stablecoin_exo, hyUSD -> collateral" },
+      { "value": 21, "name": "HyloToStable", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, an exogenous pair: convert_lever_to_stable_exo, levercoin -> hyUSD" },
+      { "value": 22, "name": "HyloToLever", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, an exogenous pair: convert_stable_to_lever_exo, hyUSD -> levercoin" },
+      { "value": 23, "name": "HyloLstMint", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the SOL market: mint_levercoin_lst, LST -> xSOL" },
+      { "value": 24, "name": "HyloLstRedeem", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the SOL market: redeem_levercoin_lst, xSOL -> LST" },
+      { "value": 25, "name": "HyloLstStableMint", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the SOL market: mint_stablecoin_lst, LST -> hyUSD" },
+      { "value": 26, "name": "HyloLstStableRedeem", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the SOL market: redeem_stablecoin_lst, hyUSD -> LST" },
+      { "value": 27, "name": "HyloLstToStable", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the SOL market: convert_lever_to_stable_lst, xSOL -> hyUSD" },
+      { "value": 28, "name": "HyloLstToLever", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the SOL market: convert_stable_to_lever_lst, hyUSD -> xSOL" },
+      { "value": 29, "name": "GoonFi", "programs": ["goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE"], "note": "GoonFi v2, a market maker's pool; A = base; the data's side byte is the inverse of A_TO_B" },
+      { "value": 30, "name": "MeteoraDlmmPro", "programs": ["dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n"], "note": "Meteora DLMM Pro: Anchor swap (exact input); A = X; direction = the input token account passed" },
+      { "value": 31, "name": "Archer", "programs": ["Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy"], "note": "Archer, market makers' order books; A = base; the swap's amounts are in lots of the market (the executor converts the hop's input); the books are the window's tail, the first 4 valid ones are used" },
+      { "value": 32, "name": "ZeroFi", "programs": ["ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY"], "note": "ZeroFi, a market maker's ladder around a price account; swap_v4; A = base; direction = the accounts' order in the window" }
     ],
     "HopFlags": [
       { "bit": 0, "name": "A_TO_B", "description": "swap token A -> token B of the pool (A/B as the DEX names them; see README per DEX)" },
       { "bit": 1, "name": "PUMP_CANONICAL", "description": "Pump AMM only: see README" },
-      { "bit": 2, "name": "LEGACY", "description": "Whirlpool / Raydium CLMM (+forks) / DLMM: the older `swap` instruction and its account list (classic SPL Token mints only)" }
+      { "bit": 2, "name": "LEGACY", "description": "Whirlpool / Raydium CLMM (+forks) / DLMM: the older `swap` instruction and its account list (classic SPL Token mints only). The same bit on a Pump AMM hop selects the program's `_v2` trades and their own window (leave it clear with the README 6.2 window); on a Futarchy hop it is a budget mark the executor sets itself. Other DEXes ignore it" }
     ],
     "SearchFlags": [
       { "bit": 0, "name": "FAIL_WHEN_DRY", "description": "no route reaches min_profit: fail with NoProfit (7) instead of succeeding as a no-op" },
@@ -144,7 +163,7 @@
     { "code": 1, "name": "InvalidData", "description": "malformed data: counts out of range, lengths do not add up, unknown tag" },
     { "code": 2, "name": "AccountIndex", "description": "an index points past the account list" },
     { "code": 3, "name": "Unprofitable", "description": "the executed route did not realize the expected profit (state moved between search and execution, or after the fee below min_profit)" },
-    { "code": 4, "name": "UnknownDex", "description": "Hop.dex is not 0..=16, or the window's program is not one of that dex's" },
+    { "code": 4, "name": "UnknownDex", "description": "Hop.dex is not 0..=32, or the window's program is not one of that dex's" },
     { "code": 5, "name": "NotSigner", "description": "account 0 did not sign" },
     { "code": 6, "name": "NotTokenAccount", "description": "a base / out account is not a token account" },
     { "code": 7, "name": "NoProfit", "description": "no route reached min_profit and FAIL_WHEN_DRY is set (normal: the opportunity is gone)" },

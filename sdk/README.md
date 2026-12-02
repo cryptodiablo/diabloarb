@@ -35,9 +35,9 @@ you want your own pool discovery, pricing or landing.
 
 ## 1. Terms and fees
 
-- **Program:** `DiabLokxisGR8P4Qqp2QL6PmBhhVsdzPstCE4WoLxc5z` (upgradeable; the ELF in the network since 2026-11-19
-  16:46 UTC, SHA-256 `2130e26f905dd9dd7a05160c6309b82bdba29a88990d66f6f9c5f7fbbcf7d794`; every upgrade — in
-  [Program upgrades](#11-program-upgrades)).
+- **Program:** `DiabLokxisGR8P4Qqp2QL6PmBhhVsdzPstCE4WoLxc5z` (upgradeable; the ELF in the network since 2026-11-27
+  21:05 UTC, slot 474 694 627, SHA-256 `1a6c708ff916c18d013d33909ca6285114bf0d90cba7ef650266ac761404310c`; every
+  upgrade — in [Program upgrades](#11-program-upgrades)).
 - **Vault (flash loan):** PDA `Bank4kzA4xv6zsLfXXx4YrMK7io8fWTvCEHsbQZoh2Jc` (seeds `"bank"`, `3310317` as u64 LE,
   bump 255). Its token accounts lend to any signer, up to their whole balance, free, repaid in the same instruction:
 
@@ -142,7 +142,7 @@ delivered (the balance change of its `out` account). The last hop's `out` must b
 
 Every window below is exactly the account list the deployed executor accepts. "Window index" = position after the DEX program (`accounts[first + 1 + index]`). Keep
 the order and the writable/signer marks: the executor forwards both to the DEX unchanged, and reads some accounts at
-**fixed window indexes** to quote on chain (section 6.18) — a window in another order may still swap but will be
+**fixed window indexes** to quote on chain (section 6.23) — a window in another order may still swap but will be
 quoted wrongly or dropped.
 
 ### 6.0 Common rules
@@ -165,13 +165,15 @@ program). The executor uses the same 0-based window indexes.
 - **CPI** (`swap`): it builds the CPI `AccountMeta`s from the window's `AccountView`s **unchanged**: same
   order, and `is_writable` / `is_signer` copied from the outer transaction. So the writable/signer
   privileges you give an account in the outer executor instruction are exactly what the DEX receives. Mark every
-  window account as listed below.
+  window account as listed below. One exception: an Archer window (Dex 31, §6.20) — the executor forwards its 11
+  fixed accounts and, of the accounts after them, only the first four that are books of the window's market.
 - **Program**: CPI goes to `accounts[first]`, which must be one of that `dex`'s programs (the IDL's `Dex` enum lists
   them); any other program is refused with `UnknownDex` before the call. The `dex` byte also selects the instruction
   data layout and the on-chain quote math.
 - **Instruction data**: `swap_data(dex, amount_in, min_out = 0, a_to_b, legacy)`. The executor
   always passes `min_out = 0` (Pump buy writes `max(min_out, 1)`); slippage protection is the
-  executor's own profit check after the route, not a per-hop minimum.
+  executor's own profit check after the route, not a per-hop minimum. `amount_in` is in the input token's base
+  units, except Archer (Dex 31), whose swap takes lots of its market: the executor divides by the lot itself.
 - **Limits**: at most 48 accounts per window (`MAX_CPI_ACCOUNTS`, checked); hop indexes are
   `u8`, so the whole instruction must stay within 256 accounts.
 - **Hop output**: after the CPI, the executor reads the SPL token amount (bytes 64..72) of `accounts[out]` and
@@ -179,7 +181,7 @@ program). The executor uses the same 0-based window indexes.
   `NotTokenAccount`). Point `out` at your token account of the hop's output mint.
 - **On-chain quoting** (tag 1 search, tag 2 quote): the executor reads pool state, vault balances, mints (for
   Token-2022 transfer fees), tick/bin arrays at **fixed window indexes** per DEX. These
-  offsets are listed per DEX below (subsection "Executor reads") and summarized in section 6.18. A window built in a
+  offsets are listed per DEX below (subsection "Executor reads") and summarized in section 6.23. A window built in a
   different order may still CPI correctly but will be quoted wrongly or not at all (a failed quote drops the
   route).
 
@@ -200,7 +202,11 @@ program). The executor uses the same 0-based window indexes.
 - **Legacy flag** (`FLAG_LEGACY = 4`): only Whirlpool (4), Raydium CLMM family (5, 8) and
   Meteora DLMM (6) have a legacy variant. Set it only when **both mints are owned by classic SPL Token**
   (fewer accounts, less compute). Legacy is only valid for SPL-Token-only pairs (no Token-2022
-  handling in the older instruction). The executor reads the bit for these three DEXes only (instruction data and window offsets); other DEXes ignore it.
+  handling in the older instruction). The executor reads the bit as "legacy" for these DEXes only (instruction data
+  and window offsets). On two other DEXes the same bit means something else — **do not set it as "legacy" there**: on
+  Pump AMM (1, 2) it selects the program's `_v2` trades and their own window (not the window of §6.2 — leave the bit
+  clear with that window); on Futarchy (11) it is a compute-budget mark the executor sets or clears itself from the
+  DAO in the window (§6.11). All remaining DEXes ignore it.
 - **Labels**: `W` = writable, `R` = read-only, `S` = signer.
 - **Account letters for the "Executor reads" lines**: `amount(x)` = token account amount (bytes 64..72),
   `supply(x)` = mint supply (bytes 36..44), "T22 fee" = Token-2022 `TransferFeeConfig` read from the mint's data.
@@ -226,6 +232,11 @@ program). The executor uses the same 0-based window indexes.
 | `dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN` | DBC pool discriminator and len = 424 | dbc | 14 |
 | `TessVdML9pBGgG9yGks7o4HewRaXVAMuoVj4x83GLQH` | len = 1264 | tessera | 15 |
 | `PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu` | disc `account:Custody` and len = 2000 (a custody; one pool) | perps | 16 |
+| `HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn` | disc `account:ExoPair` (a pair), disc `account:LstHeader` (an LST of the SOL market), disc `account:Hylo` (the state) — no pools: §6.17 | hylo | 17–28 |
+| `goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE` | len = 2048 and first 8 bytes `30 bc 2f 35 34 58 32 9a` | goonfi | 29 |
+| `dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n` | disc `account:Pool` (the same discriminator as Pump AMM's and DAMM v2's pools: tell them by the owner) | dlmmpro | 30 |
+| `Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy` | len = 272 and first 8 bytes ASCII `ACHRMKT1` (a market; its books: len = 776, `ACHRMKR1`) | archer | 31 |
+| `ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY` | len = 38 176 and first byte 5 (a market) | zerofi | 32 |
 
 ---
 
@@ -701,6 +712,15 @@ Fixed length 9; user accounts in base/quote order. Flags: bit0 (also in data).
 
 **Executor reads**: only w[0] (reserves come from the DAO data, not from vault balances).
 
+**Compute budget** (since the upgrade of 2026-11-26, §11; nothing to change in the window, the data or the flags): with
+the `BUDGET` flag the executor now sizes a Futarchy hop by the DAO's state, read from w[0]. While no proposal is trading
+(byte 8 of the DAO account is 0 — the swap trades the spot pool alone) it keeps 54 000 CU for the swap and 2 000 for a
+quote; while a proposal is trading (the program also arbitrages the pass and fail pools after the swap) — 250 000 and
+64 000. Before the upgrade it kept 191 000 and 48 800 in both cases. Hop flag bit2 on a Futarchy hop is that state's
+mark: the executor sets or clears it itself, so whatever you send in it changes nothing. In practice a route through a
+DAO with no proposal is now searched under a much lower compute limit; one through a DAO with a proposal trading needs
+a higher limit than before.
+
 ---
 
 ### 6.12 Dex 12: Fusion AMM
@@ -906,17 +926,484 @@ w[11]. What the program refuses, and the executor's quote with it:
 
 ---
 
-### 6.17 Flags summary
+### 6.17 Dex 17–28: Hylo Exchange
 
-| bit | value | meaning | DEXes |
+- **Program**: `HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn` (Anchor; the windows below are its instructions' account
+  lists as its IDL `hylo_exchange` 2.0.5 names them).
+- **What it is**: no pool and no curve. The program mints and redeems *levercoins* (xSOL, xHYPE, xBTC…) and its
+  stablecoin hyUSD against collateral at a Pyth price, and converts a levercoin into hyUSD and back. Two markets:
+  **exogenous pairs** — one per collateral mint: the collateral, its levercoin, hyUSD — and the **SOL market**: an LST
+  (JitoSOL, hyloSOL), xSOL, hyUSD. The price comes from the oracle, not from reserves: a trade's size changes only the
+  fee it pays, so a route's size is set by its other hops and by the protocol's limits.
+- **Twelve steps, one Dex id each.** The id selects the instruction, its direction, the window layout and the on-chain
+  quote (like Pump's 1 / 2). **Flag bit0 is not read for these ids** (the id is the direction); no other flag applies.
+- **Instruction data** (17 bytes): `8-byte discriminator | u64 amount_in | u8 0`. The last byte is
+  `slippage_config = None`: Hylo's slippage argument is an expected output with a tolerance, not a plain minimum, so
+  the executor passes none and the route's profit check protects you.
+- **Mints**: classic SPL Token only (no Token-2022 handling). Levercoins and hyUSD have 6 decimals.
+
+| Dex | Name | Instruction | Discriminator (hex) | In → out (`out` = your account of the output) | Window |
+|---|---|---|---|---|---|
+| 17 | HyloMint | `mint_levercoin_exo` | `ce9cf763ebc7a64f` | collateral → its levercoin | exo mint |
+| 18 | HyloRedeem | `redeem_levercoin_exo` | `3362dfca0d61b702` | levercoin → collateral | exo redeem |
+| 19 | HyloStableMint | `mint_stablecoin_exo` | `3479bb6ce3ed3316` | collateral → hyUSD | exo mint |
+| 20 | HyloStableRedeem | `redeem_stablecoin_exo` | `ab0fbec460293a5b` | hyUSD → collateral | exo redeem |
+| 21 | HyloToStable | `convert_lever_to_stable_exo` | `4b4d171503571480` | levercoin → hyUSD | exo convert |
+| 22 | HyloToLever | `convert_stable_to_lever_exo` | `df26fce20cfbc2d7` | hyUSD → levercoin | exo convert |
+| 23 | HyloLstMint | `mint_levercoin_lst` | `b84b63649940f344` | LST → xSOL | LST mint |
+| 24 | HyloLstRedeem | `redeem_levercoin_lst` | `229342c5a05293ca` | xSOL → LST | LST redeem |
+| 25 | HyloLstStableMint | `mint_stablecoin_lst` | `06d01cafe52391e2` | LST → hyUSD | LST mint |
+| 26 | HyloLstStableRedeem | `redeem_stablecoin_lst` | `0ce6bd7e6ee9eac3` | hyUSD → LST | LST redeem |
+| 27 | HyloLstToStable | `convert_lever_to_stable_lst` | `cbfb8fb5e67540cf` | xSOL → hyUSD | SOL-market convert |
+| 28 | HyloLstToLever | `convert_stable_to_lever_lst` | `4699ec8d9866ee9d` | hyUSD → xSOL | SOL-market convert |
+
+Accounts (all PDAs under the Hylo program; "ATA" here = associated token account under the classic SPL Token program):
+
+- `state` = PDA `["hylo"]` (Anchor account `Hylo`): hyUSD mint at offset 104, xSOL mint at 136, the SOL/USD oracle (a
+  Pyth `PriceUpdateV2` account) at 392.
+- `event authority` = PDA `["__event_authority"]`.
+- hyUSD: `hyUSD mint authority` = PDA `["mint_auth", hyUSD mint]`; `hyUSD fee authority` = PDA
+  `["fee_auth", hyUSD mint]`; `hyUSD fee vault` = ATA(hyUSD fee authority, hyUSD mint).
+- xSOL: `xSOL mint authority` = PDA `["mint_auth", xSOL mint]`.
+- An exogenous pair of a collateral mint `C`: `pair` = PDA `["exo_pair", C]` (Anchor account `ExoPair`: collateral
+  mint at offset 8, its oracle — a Pyth `PriceUpdateV2` account — at 44); `levercoin mint` = PDA
+  `["exo_levercoin", C]`; `levercoin mint authority` = PDA `["mint_auth", levercoin mint]`; `vault authority` = PDA
+  `["exo_vault_auth", C]`; `collateral vault` = ATA(vault authority, C); `fee authority` = PDA `["fee_auth", C]`;
+  `collateral fee vault` = ATA(fee authority, C).
+- The SOL market, for an LST mint `L`: `LST header` = PDA `["lst_header", L]` (Anchor account `LstHeader`: the mint at
+  offset 8); `LST vault authority` = PDA `["vault_auth", L]`; `LST vault` = ATA(LST vault authority, L);
+  `fee authority` = PDA `["fee_auth", L]`; `LST fee vault` = ATA(fee authority, L).
+- Collateral mints the program's SDK lists (a pair trades only if its `ExoPair` account exists):
+  `98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g`, `A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS`,
+  `cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij`, `5Y8NV33Vv7WbnLfq3zBcKSdYPrk7g2KoiQoe7M2tcxp5`,
+  `7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs`, `59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw`. LSTs:
+  `J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn` (JitoSOL), `hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT` (hyloSOL).
+
+Every window ends with the same three accounts, called **tail** below: SPL Token program (R), `event authority` (R),
+Hylo program (R).
+
+**Exo mint** — Dex 17 (`mint_levercoin_exo`) and Dex 19 (`mint_stablecoin_exo`), 16 accounts:
+
+| idx | account | W/R | S |
 |---|---|---|---|
-| 0 | 1 | `a_to_b`: mint A in (A as defined per DEX). For Whirlpool, Fusion, Futarchy, Manifest, Tessera it is also written into the instruction data; Jupiter Perps does not read it (its direction is the custodies' order in the window); Pump encodes direction in the Dex id (1 sell / 2 buy) **and** bit0. For all others the DEX infers direction from the token accounts, but the executor's quote still uses bit0, so it must match the window. | all |
-| 1 | 2 | Pump canonical pool (pool creator = `pool-authority` PDA of the base mint under `6EF8rr…`): fee-tier schedule in the on-chain quote | 1, 2 |
-| 2 | 4 | legacy `swap` + legacy window; only for SPL-Token-only pairs | 4, 5, 6, 8 |
+| 0 | user | W | S |
+| 1 | `state` | R | |
+| 2 | `pair` | R (17) / **W** (19) | |
+| 3 | Dex 17: `levercoin mint authority`; Dex 19: `hyUSD mint authority` | R | |
+| 4 | `vault authority` | R | |
+| 5 | `fee authority` (of the collateral) | R | |
+| 6 | `collateral vault` | W | |
+| 7 | `collateral fee vault` | W | |
+| 8 | user collateral token account (input) | W | |
+| 9 | Dex 17: user levercoin token account; Dex 19: user hyUSD token account (output) | W | |
+| 10 | collateral mint | R | |
+| 11 | Dex 17: levercoin mint; Dex 19: hyUSD mint | W | |
+| 12 | the pair's oracle | R | |
+| 13–15 | tail | R | |
+
+**Exo redeem** — Dex 18 (`redeem_levercoin_exo`) and Dex 20 (`redeem_stablecoin_exo`), 15 accounts:
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | `state` | R | |
+| 2 | `pair` | R (18) / **W** (20) | |
+| 3 | `vault authority` | R | |
+| 4 | `fee authority` (of the collateral) | R | |
+| 5 | `collateral vault` | W | |
+| 6 | `collateral fee vault` | W | |
+| 7 | Dex 18: user levercoin token account; Dex 20: user hyUSD token account (input) | W | |
+| 8 | user collateral token account (output) | W | |
+| 9 | collateral mint | R | |
+| 10 | Dex 18: levercoin mint; Dex 20: hyUSD mint | W | |
+| 11 | the pair's oracle | R | |
+| 12–14 | tail | R | |
+
+**Exo convert** — Dex 21 (`convert_lever_to_stable_exo`) and Dex 22 (`convert_stable_to_lever_exo`), 18 accounts, the
+same list in both directions:
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | `state` | R | |
+| 2 | `pair` | W | |
+| 3 | `levercoin mint authority` | R | |
+| 4 | `hyUSD mint authority` | R | |
+| 5 | `vault authority` | R | |
+| 6 | `hyUSD fee authority` | R | |
+| 7 | `collateral vault` | R | |
+| 8 | `hyUSD fee vault` | W | |
+| 9 | user levercoin token account (input of 21, output of 22) | W | |
+| 10 | user hyUSD token account (output of 21, input of 22) | W | |
+| 11 | hyUSD mint | W | |
+| 12 | levercoin mint | W | |
+| 13 | collateral mint | R | |
+| 14 | the pair's oracle | R | |
+| 15–17 | tail | R | |
+
+**LST mint** — Dex 23 (`mint_levercoin_lst`) and Dex 25 (`mint_stablecoin_lst`), 16 accounts:
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | `state` | W | |
+| 2 | `fee authority` (of the LST) | R | |
+| 3 | `LST vault authority` | R | |
+| 4 | Dex 23: `xSOL mint authority`; Dex 25: `hyUSD mint authority` | R | |
+| 5 | `LST fee vault` | W | |
+| 6 | `LST vault` | W | |
+| 7 | `LST header` | R | |
+| 8 | user LST token account (input) | W | |
+| 9 | Dex 23: user xSOL token account; Dex 25: user hyUSD token account (output) | W | |
+| 10 | LST mint | R | |
+| 11 | Dex 23: xSOL mint; Dex 25: hyUSD mint | W | |
+| 12 | SOL/USD oracle (`state` +392) | R | |
+| 13–15 | tail | R | |
+
+**LST redeem** — Dex 24 (`redeem_levercoin_lst`) and Dex 26 (`redeem_stablecoin_lst`), 15 accounts:
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | `state` | W | |
+| 2 | `fee authority` (of the LST) | R | |
+| 3 | `LST vault authority` | R | |
+| 4 | `LST fee vault` | W | |
+| 5 | `LST vault` | W | |
+| 6 | `LST header` | R | |
+| 7 | Dex 24: user xSOL token account; Dex 26: user hyUSD token account (input) | W | |
+| 8 | user LST token account (output) | W | |
+| 9 | Dex 24: xSOL mint; Dex 26: hyUSD mint | W | |
+| 10 | LST mint | R | |
+| 11 | SOL/USD oracle | R | |
+| 12–14 | tail | R | |
+
+**SOL-market convert** — Dex 27 (`convert_lever_to_stable_lst`) and Dex 28 (`convert_stable_to_lever_lst`), 14
+accounts, the same list in both directions (no LST account in it):
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | `state` | W | |
+| 2 | SOL/USD oracle | R | |
+| 3 | hyUSD mint | W | |
+| 4 | `hyUSD mint authority` | R | |
+| 5 | `hyUSD fee authority` | R | |
+| 6 | `hyUSD fee vault` | W | |
+| 7 | user hyUSD token account (output of 27, input of 28) | W | |
+| 8 | xSOL mint | W | |
+| 9 | `xSOL mint authority` | R | |
+| 10 | user xSOL token account (input of 27, output of 28) | W | |
+| 11–13 | tail | R | |
+
+**Executor reads** (all steps: `state` = w[1], whose pause byte at offset 478 must be 0):
+
+| Dex | window indexes |
+|---|---|
+| 17, 19 | pair w[2], `amount(w[6])` collateral vault, collateral mint w[10] (decimals), `supply(w[11])`, oracle w[12] |
+| 18, 20 | pair w[2], `amount(w[5])` collateral vault, collateral mint w[9] (decimals), `supply(w[10])`, oracle w[11] |
+| 21, 22 | pair w[2], `amount(w[7])` collateral vault, `supply(w[12])` levercoin, collateral mint w[13] (decimals), oracle w[14] |
+| 23 | `amount(w[6])` LST vault, LST header w[7], `supply(w[11])` xSOL, oracle w[12] |
+| 24 | `amount(w[5])` LST vault, LST header w[6], `supply(w[9])` xSOL, oracle w[11] |
+| 25 | `amount(w[6])` LST vault, LST header w[7], oracle w[12] |
+| 26 | `amount(w[5])` LST vault, LST header w[6], oracle w[11] |
+| 27, 28 | oracle w[2], `supply(w[8])` xSOL |
+
+**The quote fails (the route is dropped), as the program would refuse the trade, when**: the protocol is paused; an
+exogenous pair is paused or its borrow rate has not been harvested in the current epoch yet; on the SOL market — the
+market is paused, the state's SOL total is not of the current epoch or (Dex 23–26) the LST header's price is not; the
+oracle is not a fully verified Pyth update, its price was published more than `interval` seconds ago or posted more
+than `interval × 5` slots ago (`interval` is the pair's, on the SOL market the state's; a quarter of it, rounded up,
+for the hyUSD mints and redemptions 19, 20, 25, 26 — e.g. 3 s for an interval of 10 s), or its confidence is wider
+than the tolerance; the collateral ratio (now or after the trade) does not allow the step, a levercoin's market-cap
+limit is reached on a mint (17), or a redemption on the SOL market (24, 26) exceeds that LST's vault balance.
+
+**Compute** (what the executor keeps for the hop under the `BUDGET` flag): a swap of 17–20 — 64 000 CU, 21–22 —
+76 000, 23–28 — 68 000; a quote — 4 000.
 
 ---
 
-### 6.18 Executor offset requirements (external builders must respect these)
+### 6.18 Dex 29: GoonFi v2
+
+- **Program**: `goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE` (closed source).
+- **Instruction**: tag 1 — `u8 1 | u8 side (1 = B in, 0 = A in) | u64 amount_in | u64 min_out | u8 0` (19 bytes). Note
+  the side byte is the **inverse** of flag bit0.
+- **Pool**: a market maker's pool — an account of the program, 2 048 bytes, first 8 bytes `30 bc 2f 35 34 58 32 9a`:
+  mint A at offset 80, mint B at 112, vault A at 144, vault B at 176, the maker's price account at 208. The maker
+  writes a bid and an ask into the price account (32 bytes) almost every slot; a swap is priced off them by tables kept
+  in the pool. The whole input is always taken.
+- **Mints**: A = the base token, B = the quote token (the pool's order). `a_to_b` = A in (a sale of the base).
+- **Key filter**: `BNrK9LpEn65QA4TyBLVSMdngW3XHj3xLfFPwGdCBv8wV` — one account for all pools, named by every swap.
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | pool | W | |
+| 2 | `user_a` | W | |
+| 3 | `user_b` | W | |
+| 4 | vault A (pool +144) | W | |
+| 5 | vault B (pool +176) | W | |
+| 6 | mint A | R | |
+| 7 | mint B | R | |
+| 8 | the maker's price account (pool +208) | R | |
+| 9 | key filter `BNrK9LpEn65QA4TyBLVSMdngW3XHj3xLfFPwGdCBv8wV` | R | |
+| 10 | instructions sysvar `Sysvar1nstructions1111111111111111111111111` | R | |
+| 11 | token program of mint A | R | |
+| 12 | token program of mint B | R | |
+
+Fixed length 13; user and vault accounts in A/B order regardless of direction. Flags: bit0 (A in; its inverse is
+written into the data).
+
+**Executor reads**: pool = w[1], price account = w[8], `amount(w[4])` vault A, `amount(w[5])` vault B; mints w[6] (A) /
+w[7] (B) for T22 fees (in = w[6] if a_to_b).
+
+Notes:
+
+- GoonFi prices a swap by who calls it. The executor quotes what a caller the program does not know gets (bots, direct
+  calls) — that is what a swap through the executor is paid.
+- The quote fails (the route is dropped) when the program would refuse: the pool is paused; the price account is older
+  than the pool's limit in slots; the price has moved since the last swap of that side by more than the pool's breaker;
+  the amount is dust (the paid price falls outside the pool's allowed deviation from the bid or ask).
+- Do not put the same GoonFi pool into one route twice: a swap changes the pool (a second swap in the slot of the last
+  one pays a surcharge), and the executor quotes every hop from the state before the route.
+- The key filter is 719 000 bytes: count it in `SetLoadedAccountsDataSizeLimit` (§7) and keep it in a lookup table.
+  Its contents do not matter to you; the swap only has to carry it.
+- **Compute**: 95 000 CU kept for a swap, 9 000 for a quote.
+
+---
+
+### 6.19 Dex 30: Meteora DLMM Pro
+
+- **Program**: `dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n`. Not Meteora DLMM (Dex 6): another program, other
+  accounts, ticks instead of bins.
+- **Instruction**: Anchor `swap` (exact input, the program's only swap), 28 bytes:
+  `8-byte discriminator f8c69e91e17587c8 | u64 amount_in | u64 min_out | u32 0` — the last field is an empty
+  `RemainingAccountsInfo`. Direction comes from which token accounts are passed (input/output), not from the data.
+- **Pool**: concentrated liquidity with limit orders inside ticks. Anchor account `Pool` owned by the program
+  (**check the owner**: Pump AMM and DAMM v2 pools carry the same discriminator): mint X at offset 8, mint Y at 40,
+  reserve X at 72, reserve Y at 104, the tick-array bitmap at 408, current tick (i32) at 560, tick spacing (u16) at
+  564, `collect_fee_mode` at 574, "has a bitmap extension" (1) at 576.
+- **Mints**: A = token X, B = token Y; `a_to_b` = `swap_for_y` (X in).
+
+PDAs (under the DLMM Pro program):
+- pool authority = `FSUXyUKbTJ4A5Ccz5M6Uo4J2myc3RsDKTPU9vZwyeXru` (one fixed address for all pools);
+- tick array = PDA `["tick_array", pool, index as i32 little-endian 4 bytes]`;
+- bitmap extension = PDA `["bitmap", pool]`;
+- oracle = PDA `["oracle", pool]`;
+- event authority = PDA `["__event_authority"]`.
+
+Tick array selection: an array holds 128 × `tick_spacing` ticks, `index = floor(floor(tick / tick_spacing) / 128)`.
+List the arrays **with liquidity** the swap walks, from the current tick's array in the swap's direction (X in:
+descending indexes, Y in: ascending) — the pool's bitmap, and past ±512 arrays the bitmap extension, tell which have
+liquidity —, in swap order, only arrays whose accounts **exist**. Our sender passes two of them (three when
+`tick_spacing ≤ 4`) and, before them, the nearest array with liquidity behind the current one: a trade landing before
+yours can move the price back into it, and the program skips an array that is not next in its walk. Network swaps cross
+a single array in over 99 % of cases.
+
+Referral account (idx 7): the pool pays a referral 20 % of the protocol's share of the fee, in the token the fee is
+collected in. The fee is collected from the output — except in a pool with `collect_fee_mode = 1` when Y is the input:
+then from the input.
+- fee on the output and that token has no Token-2022 transfer fee -> the user's **output** token account;
+- fee on the input, the input mint is wSOL, USDC or USDT and has no transfer fee -> the user's **input** token account;
+- otherwise -> the DLMM Pro program id (Anchor "None").
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | pool | W | |
+| 1 | pool authority `FSUXyUKbTJ4A5Ccz5M6Uo4J2myc3RsDKTPU9vZwyeXru` | R | |
+| 2 | bitmap extension if the pool has one (W), else the DLMM Pro program id (R) | W/R | |
+| 3 | reserve X | W | |
+| 4 | reserve Y | W | |
+| 5 | user input token account (`user_a` if a_to_b else `user_b`) | W | |
+| 6 | user output token account | W | |
+| 7 | referral account: user output (W), user input (W), or DLMM Pro program id (R) | W/R | |
+| 8 | mint X | R | |
+| 9 | mint Y | R | |
+| 10 | oracle PDA | W | |
+| 11 | user | R | S |
+| 12 | token program X | R | |
+| 13 | token program Y | R | |
+| 14 | Memo program | R | |
+| 15 | event authority PDA | R | |
+| 16 | DLMM Pro program | R | |
+| 17.. | tick arrays | W | |
+
+Length: 17 + n_arrays (at least one array). **Flags**: bit0 = `swap_for_y` (X in). No legacy variant (bit2 is ignored).
+
+**Executor reads**: pool = w[0] (must be owned by the DLMM Pro program); w[2] is the bitmap extension when its data is
+one (808 bytes with the extension's discriminator), else none; the output reserve's balance — `amount(w[4])` if a_to_b
+else `amount(w[3])`; mints w[8]/w[9] for T22 fees (in = w[8] if a_to_b); tick arrays from w[17]: at least one, the
+first 8 are read and **each of them must be an existing tick array of the pool** (anything else there breaks the
+quote; arrays past the eighth are forwarded but not quoted).
+**Fee share** (`[7, 5, 6]`): the executor compares the address at w[7] with w[5] (input) and w[6] (output): equal to
+w[6] -> the referral's share is counted into the hop output; equal to w[5] -> counted as profit returned to the
+route's input (first hop only); anything else -> no share. Unlike DLMM and DAMM v2, **a share account on the wrong
+side fails the quote** when the share is above zero (your output account while the fee is taken from the input, or
+the reverse — the swap itself would fail on the token transfer): when unsure, pass the program id.
+
+Notes:
+
+- Pass the bitmap extension at w[2] whenever the pool has one (pool byte 576 = 1), the program id otherwise.
+- The quote fails (the route is dropped) when the program would refuse: the arrays passed do not take the whole input
+  (the program's error 6020 — it never fills partly), the output (plus a share in the output token) exceeds the output
+  reserve's balance, the pool is disabled or not open to everyone yet.
+- The executor's quote reproduces the program's release 0.1.0 (deployed at slot 465 954 434). The program is
+  upgradeable; our own sender stops routing through it when its ProgramData slot changes, until the math is checked
+  again — consider the same (ProgramData = PDA `[program id]` under `BPFLoaderUpgradeab1e11111111111111111111111`,
+  the deployment slot is the u64 at its bytes 4..12).
+- **Compute**: 45 000 CU kept for a swap, plus 4 700 for every tick with liquidity it steps through past the first
+  and 3 400 when w[7] is not the program id; a quote 6 000, a window's first quote 12 000 more.
+
+---
+
+### 6.20 Dex 31: Archer
+
+- **Program**: `Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy` (closed source; layouts in the public `archer-sdk`).
+- **Instruction**: `Swap` (tag 15) in the mode "spend at most":
+  `u8 15 | u64 amount | u64 threshold | u8 side (1 = sell the base, 0 = buy it) | u8 mode 0` — 19 bytes, no builder
+  fee. **`amount` and `threshold` are in lots of the market, not base units**: a sell delivers base lots, a buy spends
+  quote lots. The executor converts for you: it divides the hop's input by the market's lot (the base lot on a sell,
+  the quote lot on a buy), rounding down, and writes threshold 0.
+- **Market**: an account of the program, 272 bytes, first 8 bytes ASCII `ACHRMKT1`: base mint at offset 40, quote mint
+  at 72, base vault at 104, quote vault at 136, base lot (u64, base units) at 200, quote lot (u64) at 208, status at
+  258 (0 = trading).
+- **Books**: a market is a set of order books, one per market maker or limit-order owner — accounts of the program,
+  776 bytes, first 8 bytes ASCII `ACHRMKR1`, the market's address at offset 40. The market account does not list its
+  books: find them with `getProgramAccounts` (`dataSize` 776, `memcmp` of the market at offset 40). A swap fills only
+  the books it names.
+- **Mints**: A = the base, B = the quote; `a_to_b` sells the base.
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | R | S |
+| 1 | market | W | |
+| 2 | builder fee wallet — pass the user's quote token account (`user_b`); nothing is paid to it | W | |
+| 3 | base mint | R | |
+| 4 | quote mint | R | |
+| 5 | base vault (market +104) | W | |
+| 6 | quote vault (market +136) | W | |
+| 7 | user base token account (`user_a`) | W | |
+| 8 | user quote token account (`user_b`) | W | |
+| 9 | base token program | R | |
+| 10 | quote token program | R | |
+| 11.. | books of the market, best for the side first | W | |
+
+Length: 11 + n_books; user accounts in base/quote order regardless of direction. **Flags**: bit0 = sell the base
+(also written into the data).
+
+**Which accounts reach the program.** The executor forwards w[0..11] and then, of the accounts from w[11] on, the
+**first four** that are books of this market — owned by the Archer program, a book by length and discriminator, naming
+the market at w[1], not already taken — in the window's order. Everything else there is left out of both the swap and
+the quote: a closed book, a foreign account, a repeat, a fifth book. (Passed to the program directly, a closed book
+would fail the whole swap.) So list the books you want filled first — the ones with the best price on your side — and
+do not pad the window: every account after the 11th is budgeted as a book.
+
+**Executor reads**: market = w[1] (must be owned by the Archer program); the books as above; the output mint for the
+T22 fee — w[4] on a sell, w[3] on a buy. The cluster's last restart slot comes from the `LastRestartSlot` sysvar by
+syscall: no account to pass.
+
+Notes:
+
+- **Lots.** What is left of a hop's input under one lot is not swapped and stays on your input token account: on a
+  route's first hop that is the base account (the remainder never leaves it, and the executor counts it back when it
+  sizes the route); on a later hop it stays on your intermediate token account, outside the route's result. An input
+  under one lot is refused — so a route that **opens** with Archer needs the base's `start` (§3) to be at least one
+  lot of the input (e.g. with a base lot of 1 000 000 lamports, selling SOL: `start` ≥ 0.001 SOL), and a later Archer
+  hop needs the hop before it to deliver at least a lot at that size: the executor drops a route whose opening quote
+  fails.
+- A book is filled only while it is active, was last written after the cluster's last restart and, when it has a term
+  (`expiry_in_slots`), within that many slots of its last write. The program skips any other book silently, and the
+  executor's quote with it.
+- The quote fails (the route is dropped) when: the market is not trading; the market has a positive maker fee (not
+  quoted); no book in the window has a level to fill; **the amount is past the depth of the (at most four) books** —
+  the program would fill what they hold and leave the rest, the executor refuses such an amount, so the size search
+  settles within the depth.
+- Our sender does not route markets where a mint carries a Token-2022 transfer fee (the program counts whole lots).
+- The executor's quote reproduces the program as deployed at slot 473 788 104. Archer has been upgraded one to three
+  times a month; our own sender stops routing through it when its ProgramData slot changes, until the math is checked
+  again (how to read the slot — §6.19).
+- **Compute**: 19 000 CU kept for a swap, plus 4 300 for every maker fill past the first and 600 for every book past
+  the first; a quote 2 500 plus 800 a book past the first; a window's first quote 6 000 more, plus 2 000 a book past
+  the first.
+
+---
+
+### 6.21 Dex 32: ZeroFi
+
+- **Programs**: ZeroFi `ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY` (closed source) — the program at
+  `accounts[first]`. A second program, `W1LDCARDa67SPBG7TFpQivHnEZXRtxCFP13ysEd1bWR`, writes the markets' price
+  accounts; it is not in the window.
+- **Instruction**: `swap_v4` (tag `0x10`) — `u8 0x10 | u64 amount_in | u64 min_out` (17 bytes). No side in the data:
+  **the side is the order of the accounts** (the input token's vault account and token vault first, then the
+  output's, then the user's input and output accounts).
+- **Market**: a market maker's ladder of up to ten price steps a side around the price account. An account of the
+  program, 38 176 bytes, first byte 5: base mint at offset 72, quote mint at 104, base token vault at 136, base vault
+  account at 168, quote token vault at 200, quote vault account at 232, price account at 2 184.
+  - *token vault* = the SPL token account holding the token; *vault account* = ZeroFi's own account of that token
+    (1 072 bytes, first byte 1). Both are **per token and shared by every market of that token**.
+  - price account: 128 bytes, written almost every slot.
+- **Mints**: A = the base, B = the quote; `a_to_b` sells the base.
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | market | W | |
+| 1 | price account (market +2184) | R | |
+| 2 | vault account of the **input** token (base's if a_to_b, else quote's) | W | |
+| 3 | token vault of the input token | W | |
+| 4 | vault account of the **output** token | W | |
+| 5 | token vault of the output token | W | |
+| 6 | user input token account (`user_a` if a_to_b else `user_b`) | W | |
+| 7 | user output token account | W | |
+| 8 | user | R | S |
+| 9 | base token program | R | |
+| 10 | base mint | R | |
+| 11 | quote token program | R | |
+| 12 | quote mint | R | |
+| 13 | instructions sysvar `Sysvar1nstructions1111111111111111111111111` | R | |
+
+Fixed length 14: accounts 2–7 follow the direction, 9–12 are always base then quote. Some swaps in the network carry
+a 15th account (a market-tick account); it changes no price and this window does not pass it. **Flags**: bit0 = sell
+the base — it must agree with the order of accounts 2–7 (the program follows the accounts, the executor's quote the
+flag).
+
+**Executor reads**: market = w[0] (must be owned by the ZeroFi program), price account = w[1], the input token's vault
+account w[2] and `amount(w[3])`, the output token's vault account w[4] and `amount(w[5])`; the output mint for the T22
+fee — w[12] on a sell, w[10] on a buy.
+
+Notes:
+
+- ZeroFi prices a swap by the program at the top of the transaction. The executor quotes what a program the market does
+  not list gets — that is what a swap through the executor is paid.
+- The quote fails (the route is dropped) when: the market is switched off or is not of quoting version 4; the price is
+  not a positive finite number or is older than the market's limit in slots; nothing would be paid; **the swap would
+  take only part of the input** (the ladder's steps or the input vault's room run out — the program would take what
+  fits and leave the rest; the executor refuses such an amount, so the size search settles within the depth).
+- **One ZeroFi market per route** — or markets that share no vault account. A swap rewrites its market and both vault
+  accounts, and the vault accounts are shared by every market of their token, so a second ZeroFi hop would be quoted
+  from a state the first one has changed: the executor does not search a route in which two ZeroFi hops have a vault
+  account (w[2] or w[4]) in common.
+- Our sender does not route markets where a mint carries a Token-2022 transfer fee.
+- A market account is 38 176 bytes: count it in `SetLoadedAccountsDataSizeLimit` (§7).
+- The executor's quote reproduces ZeroFi as deployed at slot 470 784 727 with its price program at slot 470 784 742.
+  Both are upgradeable; our own sender stops routing through ZeroFi when either ProgramData slot changes, until the
+  math is checked again (how to read the slot — §6.19).
+- **Compute**: 45 000 CU kept for a swap, 17 000 for a quote.
+
+---
+
+### 6.22 Flags summary
+
+| bit | value | meaning | DEXes |
+|---|---|---|---|
+| 0 | 1 | `a_to_b`: mint A in (A as defined per DEX). For Whirlpool, Fusion, Futarchy, Manifest, Tessera, Archer it is also written into the instruction data, for GoonFi its inverse is; Jupiter Perps does not read it (its direction is the custodies' order in the window), nor does Hylo (17–28: the Dex id is the direction); Pump encodes direction in the Dex id (1 sell / 2 buy) **and** bit0. For all others (ZeroFi and DLMM Pro among them) the DEX infers direction from the token accounts, but the executor's quote still uses bit0, so it must match the window. | all |
+| 1 | 2 | Pump canonical pool (pool creator = `pool-authority` PDA of the base mint under `6EF8rr…`): fee-tier schedule in the on-chain quote | 1, 2 |
+| 2 | 4 | legacy `swap` + legacy window; only for SPL-Token-only pairs | 4, 5, 6, 8 |
+| 2 | 4 | Pump AMM: the program's `_v2` trades and their own window — **not** the window of §6.2; leave the bit clear with that window | 1, 2 |
+| 2 | 4 | Futarchy: the "no proposal trading" budget mark; the executor sets or clears it itself from the DAO account, your value changes nothing (§6.11) | 11 |
+
+---
+
+### 6.23 Executor offset requirements (external builders must respect these)
 
 The executor's on-chain quoting reads accounts by window index. For each
 DEX, the following positions are load-bearing; everything else is only forwarded in the CPI.
@@ -938,14 +1425,25 @@ DEX, the following positions are load-bearing; everything else is only forwarded
 | 14 DBC | w[1] config, w[2] pool, w[7]/w[8] mints | |
 | 15 Tessera V | w[1] pool, w[7]/w[8] mints A/B | quoted only while written this slot or the one before |
 | 16 Jupiter Perps | w[5] pool, w[6] receiving custody, w[7] its Doves price, w[10] dispensing custody, w[11] its Doves price | direction = custody order |
+| 17, 19 Hylo exo mint | w[1] state, w[2] pair, w[6] collateral vault amount, w[10] collateral mint, w[11] levercoin / hyUSD mint (supply), w[12] oracle | direction = the Dex id (all of 17–28) |
+| 18, 20 Hylo exo redeem | w[1] state, w[2] pair, w[5] collateral vault amount, w[9] collateral mint, w[10] levercoin / hyUSD mint (supply), w[11] oracle | |
+| 21, 22 Hylo exo convert | w[1] state, w[2] pair, w[7] collateral vault amount, w[12] levercoin mint (supply), w[13] collateral mint, w[14] oracle | |
+| 23, 25 Hylo LST mint | w[1] state, w[6] LST vault amount, w[7] LST header, w[11] xSOL mint (supply; 23 only), w[12] SOL/USD oracle | |
+| 24, 26 Hylo LST redeem | w[1] state, w[5] LST vault amount, w[6] LST header, w[9] xSOL mint (supply; 24 only), w[11] SOL/USD oracle | |
+| 27, 28 Hylo SOL-market convert | w[1] state, w[2] SOL/USD oracle, w[8] xSOL mint (supply) | |
+| 29 GoonFi v2 | w[1] pool, w[4]/w[5] vault A/B amounts, w[6]/w[7] mints A/B, w[8] price account | |
+| 30 DLMM Pro | w[0] pool (owner checked), w[2] extension (by length 808 and discriminator) or program, w[3]/w[4] reserves X/Y (the output's amount), w[5]/w[6] user in/out (share check), w[7] referral, w[8]/w[9] mints X/Y, tick arrays from w[17] | at least one array; the first 8 are read, each must be an existing tick array |
+| 31 Archer | w[1] market (owner checked), w[3]/w[4] mints base/quote (the output's), books from w[11] | the first 4 valid books, in window order; only they and w[0..11] are forwarded; amounts in lots |
+| 32 ZeroFi | w[0] market (owner checked), w[1] price account, w[2]/w[4] input/output vault accounts, w[3]/w[5] input/output token vault amounts, w[10]/w[12] mints base/quote (the output's) | direction = order of w[2..8]; no partial fills; no two ZeroFi hops of a route on a common vault account |
 
 Other executor-side requirements:
 
 - **Signer**: the window's signer account is forwarded with the signer flag from the outer instruction; use
   `accounts[0]` (the executor's signer) there.
-- **Fee shares** (DLMM w[9], DAMM v2 w[11]): the executor classifies them by address equality with the window's
-  user input/output accounts. Pass the DEX program id to mean "none". Any other account is treated as no share in
-  the quote, but the budget estimate still charges the transfer.
+- **Fee shares** (DLMM w[9], DAMM v2 w[11], DLMM Pro w[7]): the executor classifies them by address equality with the
+  window's user input/output accounts. Pass the DEX program id to mean "none". Any other account is treated as no share
+  in the quote, but the budget estimate still charges the transfer. DLMM Pro only: the user's account on the wrong side
+  of the fee fails the quote (§6.19).
 - **PancakeSwap** is identified only for compute-budget estimates, by the program id at `accounts[first]`.
 - **Per-window caching**: in a tag 1 search a window index used by several routes is quoted from one cached state, so list each (pool, direction) window once.
 - **Legacy bit** changes both the data and the offsets the executor reads; set it only together with
@@ -982,7 +1480,7 @@ number of on-chain quotes the search made. With `simulateTransaction` it tells y
 | 1 (0x1) | InvalidData | malformed data: counts out of range, sizes do not add up, unknown tag |
 | 2 (0x2) | AccountIndex | an index (`first`, `out`, base, vault) points past the account list |
 | 3 (0x3) | Unprofitable | the route executed but realized less than expected (state moved) or, after the fee, below `min_profit` |
-| 4 (0x4) | UnknownDex | `dex` not in 0..=29 (17–29 from the November upgrades, §11), or a window's program is not one of that DEX's |
+| 4 (0x4) | UnknownDex | `dex` not in 0..=32 (17–32 from the November upgrades, §11), or a window's program is not one of that DEX's |
 | 5 (0x5) | NotSigner | account 0 did not sign |
 | 6 (0x6) | NotTokenAccount | a base or `out` account is not a token account |
 | 7 (0x7) | NoProfit | no route reached `min_profit` with `FAIL_WHEN_DRY` — **normal**: the opportunity was gone |
@@ -1041,5 +1539,7 @@ snapshots before and after: same quotes, same results).
 | Date (UTC) | Slot | SHA-256 | What changed |
 |---|---|---|---|
 | 2026-10-26 | — | `e925e50fdf5f99b64a9df1a6610807ff1637beef34d5ee133d9f2b5ba27a3eb3` | Jupiter Perpetuals pool (Dex 16) — §6.16. |
-| 2026-11-17 17:14 | 470 613 607 | `2c47b9d96b2483740fe6e95bfdc5f40888330ba427469d0eb8f505633f538108` | Hylo Exchange: 12 steps (Dex 17–28 — mint and redeem of x-tokens and hyUSD, xSOL ↔ hyUSD, the SOL/LST market); windows not described here yet. Existing DEXes unchanged. |
-| 2026-11-19 16:46 | 471 407 864 | `2130e26f905dd9dd7a05160c6309b82bdba29a88990d66f6f9c5f7fbbcf7d794` | GoonFi v2 (Dex 29); window not described here yet. Existing DEXes unchanged. `UnknownDex` now means `dex` not in 0..=29 or a window's program not one of that DEX's. |
+| 2026-11-17 17:14 | 470 613 607 | `2c47b9d96b2483740fe6e95bfdc5f40888330ba427469d0eb8f505633f538108` | Hylo Exchange: 12 steps (Dex 17–28 — mint and redeem of x-tokens and hyUSD, x-token ↔ hyUSD, for the exogenous pairs and for the SOL/LST market) — §6.17. Existing DEXes unchanged. `dex` 0..=28 accepted. |
+| 2026-11-19 16:46 | 471 407 864 | `2130e26f905dd9dd7a05160c6309b82bdba29a88990d66f6f9c5f7fbbcf7d794` | GoonFi v2 (Dex 29) — §6.18. Existing DEXes unchanged. `dex` 0..=29 accepted. |
+| 2026-11-26 08:48 | 474 086 707 | `15c9b9fd8d3fad874e7a929b39a49de71ea2672127f7e8c8947dc13035b233ff` | Meteora DLMM Pro (Dex 30) — §6.19. Futarchy (Dex 11): the compute budget of a hop now follows the DAO's state (no proposal trading — 54 000 CU kept for the swap and 2 000 for a quote instead of 191 000 and 48 800; a proposal trading — 250 000 and 64 000); its window, data and flags are as before — §6.11. Other DEXes unchanged. `dex` 0..=30 accepted. |
+| 2026-11-27 21:05 | 474 694 627 | `1a6c708ff916c18d013d33909ca6285114bf0d90cba7ef650266ac761404310c` | Archer (Dex 31) — §6.20 — and ZeroFi (Dex 32) — §6.21. Existing DEXes unchanged. `dex` 0..=32 accepted: `UnknownDex` now means `dex` not in 0..=32 or a window's program not one of that DEX's. |
