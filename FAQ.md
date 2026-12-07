@@ -127,7 +127,7 @@ problem reports: Telegram bot [@diablo_support_bot](https://t.me/diablo_support_
   without it Harmonic is not available there. No tip: Harmonic's price is the priority, and a bundle without profit is
   dropped, nothing paid. Self-hosted: optional;
   `harmonic_bundle_public = true` sends without a whitelisted key at lower limits (AI_GUIDE §13).
-- **Which lanes cost nothing on a miss?** Bundles: Temporal, Helius, Astralane, Jito bundles, Harmonic, and Jito with
+- **Which lanes cost nothing on a miss?** Bundles: Temporal, Helius, Astralane, Jito, Apex, Harmonic, and Jito with
   `jito_classic = true`. Plain senders cost fee + priority on a landed miss; RPC copies and SWQoS land every time.
 
 ## 7. Self-hosted setup

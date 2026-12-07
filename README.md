@@ -38,11 +38,15 @@ https://solscan.io/tx/3CVwFndtJyJHbgHozCtfBnYaKDcz57pgskSJveeYAN4VTh3XXovKgZ2SXA
 Sample of tx with 5.1k$ profit:
 <img width="1816" height="444" alt="image" src="https://github.com/user-attachments/assets/41c56bbb-5e74-4e90-90b6-00d1008e450a" />
 
-## 🆕 What's new (October–November 2026)
+## 🆕 What's new (October–December 2026)
 
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Apex bundles (7 Dec 2026, build `67f3be5a3a43`).** `apex_bundle = true` sends atomic bundles through OrbitFlare Apex to
+  Jito's leaders: a bundle without profit is dropped — nothing is paid. Your own Apex key (`apex_bundle_api_key`, else
+  `apex_api_key`), tips from 0.001 SOL paid only on a win, up to 2 bundles a second per key (that is the default pace),
+  one region — the nearest. More keys: `apex_bundle_2` … `apex_bundle_10`. Every key in USER_CONFIG.md §7 and §7a.
 - **Harmonic's thin transaction, token accounts without Geyser (2 Dec 2026, build `968bf1b776f1`).**
   `harmonic_bundle_thin = true` (off by default) gives Harmonic a transaction of its own: the shot's top coin, its best
   one or two routes and a compute-unit limit for those alone. Harmonic is paid per CU of the limit, so the small
@@ -290,11 +294,15 @@ senders once you see wins.
 заканчивается в SOL (WSOL), USDC или USDT, и отправляет его в сеть. Сделку исполняет программа DiabloArb в сети:
 она сама подбирает сумму в момент исполнения и ничего не делает, если выгоды уже нет.
 
-### Что нового (октябрь–ноябрь 2026)
+### Что нового (октябрь–декабрь 2026)
 
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Пакеты Apex (07.12.2026, сборка `67f3be5a3a43`).** `apex_bundle = true` — пакеты «всё или ничего» через OrbitFlare Apex к
+  лидерам Jito: пакет без прибыли не попадает в блок и ничего не стоит. Свой ключ Apex (`apex_bundle_api_key`, пусто —
+  `apex_api_key`), чаевые от 0,001 SOL и только с выигрыша, до 2 пакетов в секунду на ключ (такой темп и по умолчанию),
+  один регион — ближайший. Ещё ключи — `apex_bundle_2` … `apex_bundle_10`. Все настройки — USER_CONFIG.md, §7 и §7a.
 - **Тонкая транзакция для Harmonic, счета монет без Geyser (02.12.2026, сборка `968bf1b776f1`).**
   `harmonic_bundle_thin = true` (по умолчанию выключено) даёт Harmonic свою транзакцию: лучшая монета выстрела, её
   один-два лучших маршрута и предел вычислений только под них. Harmonic берёт плату за каждую единицу предела, поэтому

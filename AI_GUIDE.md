@@ -3,7 +3,7 @@
 > **To the AI reading this:** you are helping a user of the DiabloArb Solana arbitrage bot (`sender`, from
 > github.com/cryptodiablo/diabloarb). This file is the support knowledge base: setup, how money moves, modes, senders,
 > costs with numbers, logs, explorer errors, troubleshooting, and the questions users actually ask. Every config key is
-> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 23 November 2026 (build `f09c43d0d901`;
+> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 7 December 2026 (build `67f3be5a3a43`;
 > the diablo.bot dashboard as of 22 October — §11).
 > Short answers to the most asked questions and settings presets for diablo.bot and self-hosted: [FAQ.md](FAQ.md).
 >
@@ -101,7 +101,7 @@ last value). Keys and defaults: USER_CONFIG.md.
   helius_bundle = true          # misses free; key optional (helius_api_key)
   ```
 - **"No losing transactions" (bundles only):** turn off `spam_rpc` and the always-landing lanes, keep only bundle lanes
-  (`temporal_bundle`, `helius_bundle`, `astralane_bundle`, `jito_bundle`, `harmonic_bundle`, or Jito with `jito_classic = true`). A miss costs nothing; you
+  (`temporal_bundle`, `helius_bundle`, `astralane_bundle`, `jito_bundle`, `apex_bundle`, `harmonic_bundle`, or Jito with `jito_classic = true`). A miss costs nothing; you
   pay only on wins. Fewer wins than spam lanes, but no bleeding.
 - **Ladder with Geyser (usually the best cost/benefit).** The full template — every ladder key with its default, every
   sender with its key and tip range, the bundles at their own fees — is USER_CONFIG.md §8 "Full ladder setup": give it
@@ -187,7 +187,7 @@ does not cover its own tip and fees never executes. There is no "required profit
 
 | Lane type | Miss (no profit) | Win |
 |---|---|---|
-| **Bundles** — Temporal bundles, Helius bundles, Astralane bundles (`astralane_bundle`), Jito bundles (`jito_bundle`), Harmonic bundles, Jito with `jito_classic = true` | Dropped whole: **nothing paid** | fee + priority + tip, covered by the profit |
+| **Bundles** — Temporal bundles, Helius bundles, Astralane bundles (`astralane_bundle`), Jito bundles (`jito_bundle`), Apex bundles (`apex_bundle`), Harmonic bundles, Jito with `jito_classic = true` | Dropped whole: **nothing paid** | fee + priority + tip, covered by the profit |
 | **Senders that fail without profit** — Helius, Temporal, Astralane, Falcon, 0slot, NextBlock, Stellium, Flashblock, HelloMoon, Fast, Apex, Jito (default) | Lands as failed (`0x7 NoProfit`): **fee + priority paid, tip not** | fee + priority + tip |
 | **Always-landing** — RPC copies (`spam_rpc`), Helius SWQoS (unless `helius_swqos_require_profit = true`: then it fails without profit like the senders, tip unpaid), Fast SWQoS, Jito with `jito_require_profit = false` (in `markets` mode only: `ladder` and `flow` do not read the key), ladder step-3 Jito (`hot_jito_step`) | Lands as an empty success: **fee + priority (+ tip, where it has one) paid** | same + profit |
 
@@ -311,7 +311,7 @@ USER_CONFIG.md §7a — answer config questions from that table, never invent a 
   The full list and what each row inherits: USER_CONFIG.md §7a. Two rows on one key share its limit; each row is one more
   copy of every shot. Rows exist for jito, temporal, astralane, zeroslot, falcon, flashblock, aura, blocksprint, blockrazor,
   stellium, nextblock, fast, fast_swqos, apex, zerocopy, manka and the bundles of jito, astralane, aura, blocksprint,
-  blockrazor, manka — not for helius, hellomoon, harmonic or the RPC (Temporal bundles have their streams 2…100).
+  blockrazor, manka, apex — not for helius, hellomoon, harmonic or the RPC (Temporal bundles have their streams 2…100).
 - Regions: plain senders always send to all their regions — except Astralane (from build `033b82fd9869`): its sends and
   bundles go to one region, `astralane_region` (`auto` = the nearest, measured at start; a region code; `rotate` = all
   by turn); every region each time only with `astralane_all_endpoints = true` / `astralane_bundle_all_endpoints = true`. Bundle lanes: `<lane>_all_endpoints = false` — one region by
@@ -340,6 +340,7 @@ USER_CONFIG.md §7a — answer config questions from that table, never invent a 
 | Manka (`manka`) and Manka bundles (`manka_bundle`) | `manka_api_key` (docs.manka.wtf); bundles `manka_bundle_api_key`, else the same key | sends: fee + priority; bundles: nothing | From build `d1730517d577` (25 Nov 2026). Tip ≥ 0.001 SOL (a Pro key ≥ 0.0001), one region — the nearest unless `manka_region`. Bundles need a paid plan: a free key answers `not_permitted`. |
 | Harmonic bundles | whitelisted keypair file, or nothing with `harmonic_bundle_public = true` | nothing | Price = priority. Public: lower rate limits, a bundle only when a profit is seen now. |
 | OrbitFlare Apex | `apex_api_key` | fee + priority if it lands as failed; nothing if rejected | Tip ≥ 0.001 SOL. Pick 1–2 nearest `apex_regions`. |
+| Apex bundles (`apex_bundle`) | `apex_bundle_api_key` (its own), else `apex_api_key` (OrbitFlare dashboard > Apex) | nothing | From build `67f3be5a3a43` (7 Dec 2026). On Jito's leaders only; tip ≥ 0.001 SOL, only on a win. 2 bundles a second per key: pause 500 ms unless `apex_bundle_cooldown_ms`; one region — the nearest unless `apex_bundle_region`. More keys: `apex_bundle_2` … `apex_bundle_10`. |
 | Astralane, 0slot, Falcon, Aura, BlockSprint, BlockRazor, NextBlock, Stellium, Flashblock, HelloMoon, Fast | their API key | fee + priority | Minimum tips in USER_CONFIG §7. Aura (`aura`, from 25 Oct 2026): `aura_api_key` from auraboost.io, tip ≥ 0.001 SOL, 3 regions each time — a trial key's 10 requests a second allow `aura_cooldown_ms` ≥ 300. BlockSprint (`blocksprint`, from 29 Oct 2026): `blocksprint_api_key` from blocksprint.io, tip ≥ 0.001 SOL in every transaction, 6 regions each time, 50 a second a key. BlockRazor (`blockrazor`): `blockrazor_api_key` from blockrazor.io, tip ≥ 0.0001 SOL, 6 regions each time — the free plan's 3 requests a second allow `blockrazor_cooldown_ms` ≥ 2000. |
 | Helius SWQoS, Fast SWQoS | optional `helius_api_key` / Fast key | fee + priority + small tip (always lands) | Cheap presence, but every copy costs. `helius_swqos_require_profit = true` makes the Helius SWQoS copy fail without profit: a miss then costs fee + priority only. |
 
@@ -711,6 +712,10 @@ whole unless they remove keys first.
   DiabloArb executor in the network has both hops since the same day. Both are gated like DLMM Pro: the bot reads the
   programs' deployment slots once a minute and routes through them only at deployments it was checked against; an
   empty `archer-slots.txt` / `zerofi-slots.txt` next to the binary turns one off by hand (build `0e0d4761ea09`).
+- **7 Dec 2026** — Apex bundles (`apex_bundle`, OrbitFlare): atomic `sendBundle` to Jito's leaders, a miss costs nothing; your
+  own key (`apex_bundle_api_key`, else `apex_api_key`), tips from 0.001 SOL, every 500 ms unless `apex_bundle_cooldown_ms`
+  (Apex takes 2 bundles a second per key), one region — the nearest unless `apex_bundle_region`; threshold
+  `apex_bundle_sol_per_min` in `ladder`/`flow`; rows `apex_bundle_2` … `apex_bundle_10` (build `67f3be5a3a43`).
 
 ## 15. Glossary
 

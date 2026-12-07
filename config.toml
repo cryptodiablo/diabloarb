@@ -214,7 +214,8 @@ astralane_bundle_cooldown_ms = 50 # Astralane bundle interval in ms (one region:
 # its own key, tips, pause, region and threshold. Its keys are the first row's with _N after the name; each one unset is
 # the first row's, except the tips (unset = the service's minimum). Rows exist for jito, temporal, astralane, zeroslot,
 # falcon, flashblock, aura, blocksprint, blockrazor, stellium, nextblock, fast, fast_swqos, apex, zerocopy, manka and for
-# jito_bundle, astralane_bundle, aura_bundle, blocksprint_bundle, blockrazor_bundle, manka_bundle (USER_CONFIG.md §7a).
+# jito_bundle, astralane_bundle, aura_bundle, blocksprint_bundle, blockrazor_bundle, manka_bundle, apex_bundle
+# (USER_CONFIG.md §7a).
 # Each row is one more copy of every shot; a row on the first row's key shares that key's limit.
 # A second Astralane bundles key, in New York, every 50 ms:
 # astralane_bundle_2 = true
@@ -346,6 +347,13 @@ apex_tip_max_lamports = 2000000 # Apex max tip
 apex_min_priority_fee = 100 # Apex min priority fee
 apex_max_priority_fee = 500 # Apex max priority fee
 apex_cooldown_ms = 300 # Apex loop interval in ms
+apex_bundle = false # Apex bundles (build 67f3be5a3a43+): all or nothing on Jito's leaders, a miss costs nothing
+apex_bundle_api_key = "" # optional separate key for the bundles; empty = apex_api_key
+apex_bundle_tip_min_lamports = 1000000 # min 1 000 000; paid only on a win
+apex_bundle_tip_max_lamports = 3000000
+# apex_bundle_cooldown_ms = 500 # this lane's own pace in every mode; Apex takes 2 bundles a second per key (unset = 500)
+# apex_bundle_region = "auto" # one region: auto = the nearest, or fra ams dub lon nyc slc sgp tyo sqq, rotate
+# apex_bundle_sol_per_min = 0.001 # ladder/flow: bundles only on coins at least this hot; unset = always
 
 harmonic_bundle = false # Harmonic bundles (needs a keypair whitelisted by Harmonic): only profitable ones land, a miss costs nothing
 harmonic_bundle_auth_keypair = "" # path to the whitelisted keypair file
