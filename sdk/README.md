@@ -203,10 +203,10 @@ program). The executor uses the same 0-based window indexes.
   Meteora DLMM (6) have a legacy variant. Set it only when **both mints are owned by classic SPL Token**
   (fewer accounts, less compute). Legacy is only valid for SPL-Token-only pairs (no Token-2022
   handling in the older instruction). The executor reads the bit as "legacy" for these DEXes only (instruction data
-  and window offsets). On two other DEXes the same bit means something else — **do not set it as "legacy" there**: on
+  and window offsets). On three other DEXes the same bit means something else — **do not set it as "legacy" there**: on
   Pump AMM (1, 2) it selects the program's `_v2` trades and their own window (not the window of §6.2 — leave the bit
   clear with that window); on Futarchy (11) it is a compute-budget mark the executor sets or clears itself from the
-  DAO in the window (§6.11). All remaining DEXes ignore it.
+  DAO in the window (§6.11); on Manifest (9) the window ends with a global account and its vault (§6.9). All remaining DEXes ignore it.
 - **Labels**: `W` = writable, `R` = read-only, `S` = signer.
 - **Account letters for the "Executor reads" lines**: `amount(x)` = token account amount (bytes 64..72),
   `supply(x)` = mint supply (bytes 36..44), "T22 fee" = Token-2022 `TransferFeeConfig` read from the mint's data.
@@ -232,7 +232,7 @@ program). The executor uses the same 0-based window indexes.
 | `dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN` | DBC pool discriminator and len = 424 | dbc | 14 |
 | `TessVdML9pBGgG9yGks7o4HewRaXVAMuoVj4x83GLQH` | len = 1264 | tessera | 15 |
 | `PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu` | disc `account:Custody` and len = 2000 (a custody; one pool) | perps | 16 |
-| `HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn` | disc `account:ExoPair` (a pair), disc `account:LstHeader` (an LST of the SOL market), disc `account:Hylo` (the state) — no pools: §6.17 | hylo | 17–28 |
+| `HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn` | disc `account:ExoPair` (a pair), disc `account:LstHeader` (an LST of the SOL market), disc `account:Hylo` (the state), disc `account:UsdcPair` (the USDC pair) — no pools: §6.17 | hylo | 17–28, 33, 34 |
 | `goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE` | len = 2048 and first 8 bytes `30 bc 2f 35 34 58 32 9a` | goonfi | 29 |
 | `dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n` | disc `account:Pool` (the same discriminator as Pump AMM's and DAMM v2's pools: tell them by the owner) | dlmmpro | 30 |
 | `Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy` | len = 272 and first 8 bytes ASCII `ACHRMKT1` (a market; its books: len = 776, `ACHRMKR1`) | archer | 31 |
@@ -640,10 +640,26 @@ Byreal tick arrays may be "fixed or dynamic".
 | 9 | quote token program | R | |
 | 10 | quote mint | R | |
 
-Fixed length 11; user accounts in base/quote order regardless of direction. **No global-order accounts** are
-passed, so matching stops at a global order. Flags: bit0 only (also encoded in data).
+Length 11; user accounts in base/quote order regardless of direction. **No global-order accounts** are passed, so
+matching stops at a global order. Flags: bit0 (also encoded in data).
 
-**Executor reads**: market = w[1]; mints w[8] (base) / w[10] (quote) for T22 fees.
+**With global orders** (since the upgrade of 2026-12-07, §11): set flag **bit2** and add two accounts — length 13:
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 11 | global account of the **output** token: PDA `["global", output mint]` of the Manifest program | W | |
+| 12 | its vault: PDA `["global-vault", output mint]` | W | |
+
+The output token is the quote when selling base (`a_to_b`), else the base. A global order is backed by its maker's deposit
+in that account: an order is filled whole, or passed over when the deposit no longer covers it — the executor quotes it so
+from the account. The global account is writable and shared by every taker of the token: add the two only where the book's
+best orders have a global one. For a Token-2022 output with a transfer fee or hook the program takes no global order: leave
+the bit clear. An account that does not exist yet is passed over, as by the program.
+
+**Executor reads**: market = w[1]; mints w[8] (base) / w[10] (quote) for T22 fees; with bit2 the global account = w[11].
+
+**Compute** (kept for the hop under the `BUDGET` flag): with bit2 a swap — 48 000 CU, a quote — 8 000 (without: 40 000 and
+5 000).
 
 ---
 
@@ -926,7 +942,7 @@ w[11]. What the program refuses, and the executor's quote with it:
 
 ---
 
-### 6.17 Dex 17–28: Hylo Exchange
+### 6.17 Dex 17–28, 33, 34: Hylo Exchange
 
 - **Program**: `HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn` (Anchor; the windows below are its instructions' account
   lists as its IDL `hylo_exchange` 2.0.5 names them).
@@ -1119,7 +1135,43 @@ than the tolerance; the collateral ratio (now or after the trade) does not allow
 limit is reached on a mint (17), or a redemption on the SOL market (24, 26) exceeds that LST's vault balance.
 
 **Compute** (what the executor keeps for the hop under the `BUDGET` flag): a swap of 17–20 — 64 000 CU, 21–22 —
-76 000, 23–28 — 68 000; a quote — 4 000.
+76 000, 23–28 — 68 000, 33–34 — 70 000; a quote — 4 000.
+
+**The USDC pair** — Dex 33 and 34 (since the upgrade of 2026-12-07, §11). hyUSD against USDC at face value less the pair's
+fee (on 7 December 2026: none on a mint, 0.2 % on a redemption), whatever the size; the same data as above.
+
+| Dex | Name | Instruction | Discriminator (hex) | In → out |
+|---|---|---|---|---|
+| 33 | HyloUsdcMint | `mint_stablecoin_usdc` | `0e0ea31ae0b69f9b` | USDC → hyUSD |
+| 34 | HyloUsdcRedeem | `redeem_stablecoin_usdc` | `aaed62683c5248a1` | hyUSD → USDC |
+
+`USDC pair` = PDA `["usdc_pair"]` (`CMNPACEDebyvNJDgBxRc5fbScF8kmx52ZPBY4Cu4wuwS`, Anchor account `UsdcPair`); with `U` the
+USDC mint: `USDC vault authority` = PDA `["usdc_vault_auth", U]`, `USDC vault` = its ATA of U; `USDC fee authority` = PDA
+`["fee_auth", U]`, `USDC fee vault` = its ATA of U; `USDC oracle` = `6HAuqASbHEh4w4REJEUUUCginTLfj1kwCh215ZLtMkrT`. One
+window for both, 18 accounts:
+
+| idx | account | W/R | S |
+|---|---|---|---|
+| 0 | user | W | S |
+| 1 | `state` | R | |
+| 2 | `USDC pair` | W | |
+| 3 | `hyUSD mint authority` | R | |
+| 4 | `USDC vault authority` | R | |
+| 5 | `USDC fee authority` | R | |
+| 6 | `hyUSD fee authority` | R | |
+| 7 | `USDC vault` | W | |
+| 8 | `USDC fee vault` | W | |
+| 9 | `hyUSD fee vault` | W | |
+| 10 | user hyUSD token account (output of 33, input of 34) | W | |
+| 11 | user USDC token account (input of 33, output of 34) | W | |
+| 12 | hyUSD mint | W | |
+| 13 | USDC mint | R | |
+| 14 | `USDC oracle` | R | |
+| 15–17 | tail | R | |
+
+**Executor reads**: `state` = w[1] (pause byte), pair w[2], `amount(w[7])` USDC vault, oracle w[14]. The quote fails when the
+pair is paused, the oracle is older than the pair's interval (60 s and 300 slots on 7 December 2026), wider than its
+tolerance or further from 1 than the par tolerance, or a redemption exceeds the vault or the pair's virtual stablecoin.
 
 ---
 
@@ -1395,10 +1447,11 @@ Notes:
 
 | bit | value | meaning | DEXes |
 |---|---|---|---|
-| 0 | 1 | `a_to_b`: mint A in (A as defined per DEX). For Whirlpool, Fusion, Futarchy, Manifest, Tessera, Archer it is also written into the instruction data, for GoonFi its inverse is; Jupiter Perps does not read it (its direction is the custodies' order in the window), nor does Hylo (17–28: the Dex id is the direction); Pump encodes direction in the Dex id (1 sell / 2 buy) **and** bit0. For all others (ZeroFi and DLMM Pro among them) the DEX infers direction from the token accounts, but the executor's quote still uses bit0, so it must match the window. | all |
+| 0 | 1 | `a_to_b`: mint A in (A as defined per DEX). For Whirlpool, Fusion, Futarchy, Manifest, Tessera, Archer it is also written into the instruction data, for GoonFi its inverse is; Jupiter Perps does not read it (its direction is the custodies' order in the window), nor does Hylo (17–28, 33, 34: the Dex id is the direction); Pump encodes direction in the Dex id (1 sell / 2 buy) **and** bit0. For all others (ZeroFi and DLMM Pro among them) the DEX infers direction from the token accounts, but the executor's quote still uses bit0, so it must match the window. | all |
 | 1 | 2 | Pump canonical pool (pool creator = `pool-authority` PDA of the base mint under `6EF8rr…`): fee-tier schedule in the on-chain quote | 1, 2 |
 | 2 | 4 | legacy `swap` + legacy window; only for SPL-Token-only pairs | 4, 5, 6, 8 |
 | 2 | 4 | Pump AMM: the program's `_v2` trades and their own window — **not** the window of §6.2; leave the bit clear with that window | 1, 2 |
+| 2 | 4 | Manifest: the window ends with the output token's global account and vault (§6.9) | 9 |
 | 2 | 4 | Futarchy: the "no proposal trading" budget mark; the executor sets or clears it itself from the DAO account, your value changes nothing (§6.11) | 11 |
 
 ---
@@ -1417,7 +1470,7 @@ DEX, the following positions are load-bearing; everything else is only forwarded
 | 5/8 CLMM, Pancake, Byreal | w[1] config, w[2] pool, v2: w[11]/w[12] in/out mints, tail from w[13]; legacy: tail from w[9] | tail: extension recognized by length 1832, every other tail account must be an existing tick array (≤ 10 used) |
 | 6 DLMM | w[0] pair, w[1] extension (by length 1576) or program, w[4]/w[5] user in/out (share check), w[6]/w[7] mints X/Y, w[9] host account, bin arrays from w[16] (legacy w[15]) | all tail accounts must be existing bin arrays (≤ 10); share: |
 | 7 DAMM v2 | w[1] pool, w[2]/w[3] user in/out (share check), w[6]/w[7] mints A/B, w[11] referral | |
-| 9 Manifest | w[1] market, w[8] base mint, w[10] quote mint | |
+| 9 Manifest | w[1] market, w[8] base mint, w[10] quote mint, with bit2 w[11] the output token's global account | |
 | 10 DAMM v1 | w[0] pool, w[3]/w[4] vaults, w[5]/w[6] token vaults, w[7]/w[8] LP mints, w[9]/w[10] pool LP accounts | |
 | 11 Futarchy | w[0] DAO | |
 | 12 Fusion | w[4] pool, w[5]/w[6] mints, w[11..14] tick arrays | |
@@ -1431,6 +1484,7 @@ DEX, the following positions are load-bearing; everything else is only forwarded
 | 23, 25 Hylo LST mint | w[1] state, w[6] LST vault amount, w[7] LST header, w[11] xSOL mint (supply; 23 only), w[12] SOL/USD oracle | |
 | 24, 26 Hylo LST redeem | w[1] state, w[5] LST vault amount, w[6] LST header, w[9] xSOL mint (supply; 24 only), w[11] SOL/USD oracle | |
 | 27, 28 Hylo SOL-market convert | w[1] state, w[2] SOL/USD oracle, w[8] xSOL mint (supply) | |
+| 33, 34 Hylo USDC pair | w[1] state, w[2] USDC pair, w[7] USDC vault amount, w[14] oracle | direction = the Dex id |
 | 29 GoonFi v2 | w[1] pool, w[4]/w[5] vault A/B amounts, w[6]/w[7] mints A/B, w[8] price account | |
 | 30 DLMM Pro | w[0] pool (owner checked), w[2] extension (by length 808 and discriminator) or program, w[3]/w[4] reserves X/Y (the output's amount), w[5]/w[6] user in/out (share check), w[7] referral, w[8]/w[9] mints X/Y, tick arrays from w[17] | at least one array; the first 8 are read, each must be an existing tick array |
 | 31 Archer | w[1] market (owner checked), w[3]/w[4] mints base/quote (the output's), books from w[11] | the first 4 valid books, in window order; only they and w[0..11] are forwarded; amounts in lots |
@@ -1480,7 +1534,7 @@ number of on-chain quotes the search made. With `simulateTransaction` it tells y
 | 1 (0x1) | InvalidData | malformed data: counts out of range, sizes do not add up, unknown tag |
 | 2 (0x2) | AccountIndex | an index (`first`, `out`, base, vault) points past the account list |
 | 3 (0x3) | Unprofitable | the route executed but realized less than expected (state moved) or, after the fee, below `min_profit` |
-| 4 (0x4) | UnknownDex | `dex` not in 0..=32 (17–32 from the November upgrades, §11), or a window's program is not one of that DEX's |
+| 4 (0x4) | UnknownDex | `dex` not in 0..=34 (17–32 from the November upgrades, 33–34 from the December one, §11), or a window's program is not one of that DEX's |
 | 5 (0x5) | NotSigner | account 0 did not sign |
 | 6 (0x6) | NotTokenAccount | a base or `out` account is not a token account |
 | 7 (0x7) | NoProfit | no route reached `min_profit` with `FAIL_WHEN_DRY` — **normal**: the opportunity was gone |
@@ -1543,3 +1597,4 @@ snapshots before and after: same quotes, same results).
 | 2026-11-19 16:46 | 471 407 864 | `2130e26f905dd9dd7a05160c6309b82bdba29a88990d66f6f9c5f7fbbcf7d794` | GoonFi v2 (Dex 29) — §6.18. Existing DEXes unchanged. `dex` 0..=29 accepted. |
 | 2026-11-26 08:48 | 474 086 707 | `15c9b9fd8d3fad874e7a929b39a49de71ea2672127f7e8c8947dc13035b233ff` | Meteora DLMM Pro (Dex 30) — §6.19. Futarchy (Dex 11): the compute budget of a hop now follows the DAO's state (no proposal trading — 54 000 CU kept for the swap and 2 000 for a quote instead of 191 000 and 48 800; a proposal trading — 250 000 and 64 000); its window, data and flags are as before — §6.11. Other DEXes unchanged. `dex` 0..=30 accepted. |
 | 2026-11-27 21:05 | 474 694 627 | `1a6c708ff916c18d013d33909ca6285114bf0d90cba7ef650266ac761404310c` | Archer (Dex 31) — §6.20 — and ZeroFi (Dex 32) — §6.21. Existing DEXes unchanged. `dex` 0..=32 accepted: `UnknownDex` now means `dex` not in 0..=32 or a window's program not one of that DEX's. |
+| 2026-12-07 20:07 | 478 715 985 | `9415500ba5fc7399123fc127e81751f1e32d85f189058fcd96aba222bd29cb66` | Hylo's USDC pair (Dex 33, 34) — §6.17. Manifest (Dex 9): with flag bit2 and two more accounts a window's global orders trade; without the bit, as before — §6.9. Other DEXes unchanged. `dex` 0..=34 accepted. |

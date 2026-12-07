@@ -71,7 +71,7 @@
       { "value": 6, "name": "MeteoraDlmm", "programs": ["LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo"] },
       { "value": 7, "name": "MeteoraDamm2", "programs": ["cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG"] },
       { "value": 8, "name": "ByrealClmm", "programs": ["REALQqNEomY6cQGZJUGwywTBD2UmDT32rZcNnfxQ5N2"], "note": "Raydium CLMM accounts and swap_v2, Byreal fee rules" },
-      { "value": 9, "name": "Manifest", "programs": ["MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms"], "note": "order book; A = base" },
+      { "value": 9, "name": "Manifest", "programs": ["MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms"], "note": "order book; A = base; with hop flag bit 2 the window ends with the output token's global account and its vault (README 6.9)" },
       { "value": 10, "name": "MeteoraDamm1", "programs": ["Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB"], "note": "Meteora Pools" },
       { "value": 11, "name": "Futarchy", "programs": ["FUTARELBfJfQ8RDGhg1wdhddq1odMAJUePHFuBYfUxKq"], "note": "MetaDAO spot market; A = base" },
       { "value": 12, "name": "Fusion", "programs": ["fUSioN9YKKSa3CUC2YUc4tPkHJ5Y6XW1yz8y6F7qWz9"], "note": "DefiTuna Fusion AMM" },
@@ -94,12 +94,14 @@
       { "value": 29, "name": "GoonFi", "programs": ["goonuddtQRrWqqn5nFyczVKaie28f3kDkHWkHtURSLE"], "note": "GoonFi v2, a market maker's pool; A = base; the data's side byte is the inverse of A_TO_B" },
       { "value": 30, "name": "MeteoraDlmmPro", "programs": ["dPro1D5wiqnGMH8vMDG23jh35btTHoWdyqXjqkqxe8n"], "note": "Meteora DLMM Pro: Anchor swap (exact input); A = X; direction = the input token account passed" },
       { "value": 31, "name": "Archer", "programs": ["Archer8kgiavM61GyusMzaaS2ft5sALtNsD1HxkUPMhy"], "note": "Archer, market makers' order books; A = base; the swap's amounts are in lots of the market (the executor converts the hop's input); the books are the window's tail, the first 4 valid ones are used" },
-      { "value": 32, "name": "ZeroFi", "programs": ["ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY"], "note": "ZeroFi, a market maker's ladder around a price account; swap_v4; A = base; direction = the accounts' order in the window" }
+      { "value": 32, "name": "ZeroFi", "programs": ["ZERor4xhbUycZ6gb9ntrhqscUcZmAbQDjEAtCf4hbZY"], "note": "ZeroFi, a market maker's ladder around a price account; swap_v4; A = base; direction = the accounts' order in the window" },
+      { "value": 33, "name": "HyloUsdcMint", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the USDC pair: mint_stablecoin_usdc, USDC -> hyUSD" },
+      { "value": 34, "name": "HyloUsdcRedeem", "programs": ["HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"], "note": "Hylo, the USDC pair: redeem_stablecoin_usdc, hyUSD -> USDC" }
     ],
     "HopFlags": [
       { "bit": 0, "name": "A_TO_B", "description": "swap token A -> token B of the pool (A/B as the DEX names them; see README per DEX)" },
       { "bit": 1, "name": "PUMP_CANONICAL", "description": "Pump AMM only: see README" },
-      { "bit": 2, "name": "LEGACY", "description": "Whirlpool / Raydium CLMM (+forks) / DLMM: the older `swap` instruction and its account list (classic SPL Token mints only). The same bit on a Pump AMM hop selects the program's `_v2` trades and their own window (leave it clear with the README 6.2 window); on a Futarchy hop it is a budget mark the executor sets itself. Other DEXes ignore it" }
+      { "bit": 2, "name": "LEGACY", "description": "Whirlpool / Raydium CLMM (+forks) / DLMM: the older `swap` instruction and its account list (classic SPL Token mints only). The same bit on a Pump AMM hop selects the program's `_v2` trades and their own window (leave it clear with the README 6.2 window); on a Futarchy hop it is a budget mark the executor sets itself; on a Manifest hop the window ends with a global account and its vault. Other DEXes ignore it" }
     ],
     "SearchFlags": [
       { "bit": 0, "name": "FAIL_WHEN_DRY", "description": "no route reaches min_profit: fail with NoProfit (7) instead of succeeding as a no-op" },
@@ -163,7 +165,7 @@
     { "code": 1, "name": "InvalidData", "description": "malformed data: counts out of range, lengths do not add up, unknown tag" },
     { "code": 2, "name": "AccountIndex", "description": "an index points past the account list" },
     { "code": 3, "name": "Unprofitable", "description": "the executed route did not realize the expected profit (state moved between search and execution, or after the fee below min_profit)" },
-    { "code": 4, "name": "UnknownDex", "description": "Hop.dex is not 0..=32, or the window's program is not one of that dex's" },
+    { "code": 4, "name": "UnknownDex", "description": "Hop.dex is not 0..=34, or the window's program is not one of that dex's" },
     { "code": 5, "name": "NotSigner", "description": "account 0 did not sign" },
     { "code": 6, "name": "NotTokenAccount", "description": "a base / out account is not a token account" },
     { "code": 7, "name": "NoProfit", "description": "no route reached min_profit and FAIL_WHEN_DRY is set (normal: the opportunity is gone)" },

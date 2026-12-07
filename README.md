@@ -43,6 +43,11 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Manifest's global orders, Hylo's hyUSD/USDC (7 Dec 2026, build `6250ee27520d`).** Two more places to find a trade.
+  On Manifest most live orders are *global* — one deposit backs a market maker's orders on many markets — and the bot
+  could not trade with them before: now it can, so a Manifest market shows its full depth. Hylo mints hyUSD for USDC at
+  1:1 and redeems it at 0.2 %: routes can now use both. Nothing to set. If either program is upgraded, the bot stops
+  using the new part by itself until a build that knows the new version.
 - **Apex bundles (7 Dec 2026, build `67f3be5a3a43`).** `apex_bundle = true` sends atomic bundles through OrbitFlare Apex to
   Jito's leaders: a bundle without profit is dropped — nothing is paid. Your own Apex key (`apex_bundle_api_key`, else
   `apex_api_key`), tips from 0.001 SOL paid only on a win, up to 2 bundles a second per key (that is the default pace),
@@ -175,9 +180,9 @@ Arbitrage routes (2 or 3 swaps, starting and ending in SOL, USDC or USDT) across
 | PancakeSwap CLMM | concentrated liquidity |
 | Byreal CLMM | concentrated liquidity |
 | DefiTuna Fusion | concentrated liquidity with limit orders |
-| Manifest | on-chain order book |
+| Manifest | on-chain order book, global orders included |
 | MetaDAO Futarchy | spot market |
-| Hylo Exchange | mint / redeem of x-tokens and hyUSD at the oracle price |
+| Hylo Exchange | mint / redeem of x-tokens and hyUSD at the oracle price, hyUSD ↔ USDC |
 | GoonFi v2 | a market maker's pools at its own bid/ask price |
 | Archer | market makers' books of price levels |
 | ZeroFi | a market maker's pools at its own quoted price |
@@ -299,6 +304,11 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Глобальные заявки Manifest, hyUSD/USDC у Hylo (07.12.2026, сборка `6250ee27520d`).** Ещё два места, где бот находит
+  сделку. На Manifest большинство живых заявок — *глобальные*: один депозит маркет-мейкера обеспечивает его заявки сразу
+  на многих рынках. Раньше бот с ними торговать не мог, теперь видит всю глубину рынка. Hylo выпускает hyUSD за USDC
+  один к одному и выкупает обратно с комиссией 0,2 % — маршруты могут идти и через это. Ничего настраивать не нужно.
+  Если программу обновят, бот сам перестанет пользоваться новой частью до сборки, которая знает новую версию.
 - **Пакеты Apex (07.12.2026, сборка `67f3be5a3a43`).** `apex_bundle = true` — пакеты «всё или ничего» через OrbitFlare Apex к
   лидерам Jito: пакет без прибыли не попадает в блок и ничего не стоит. Свой ключ Apex (`apex_bundle_api_key`, пусто —
   `apex_api_key`), чаевые от 0,001 SOL и только с выигрыша, до 2 пакетов в секунду на ключ (такой темп и по умолчанию),
@@ -405,8 +415,8 @@ senders once you see wins.
 ### Поддерживаемые DEX
 
 Meteora DLMM, DLMM Pro, DAMM v2, Pools (DAMM v1) и DBC; Pump.fun AMM (PumpSwap); Raydium AMM v4, CPMM и CLMM; Orca Whirlpool и
-Orca v2 / SPL Token Swap; PancakeSwap CLMM; Byreal CLMM; DefiTuna Fusion; Manifest (книга заявок); MetaDAO Futarchy;
-Hylo Exchange (выпуск и выкуп x-токенов и hyUSD по цене оракула); GoonFi v2 (пулы маркет-мейкера по его цене);
+Orca v2 / SPL Token Swap; PancakeSwap CLMM; Byreal CLMM; DefiTuna Fusion; Manifest (книга заявок, в том числе глобальные); MetaDAO Futarchy;
+Hylo Exchange (выпуск и выкуп x-токенов и hyUSD по цене оракула, hyUSD ↔ USDC); GoonFi v2 (пулы маркет-мейкера по его цене);
 Archer (книги ценовых уровней маркет-мейкеров); ZeroFi (пулы маркет-мейкера по его цене).
 Монеты SPL Token и Token-2022 (кроме токенов с действующим transfer hook).
 

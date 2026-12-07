@@ -716,6 +716,12 @@ whole unless they remove keys first.
   own key (`apex_bundle_api_key`, else `apex_api_key`), tips from 0.001 SOL, every 500 ms unless `apex_bundle_cooldown_ms`
   (Apex takes 2 bundles a second per key), one region — the nearest unless `apex_bundle_region`; threshold
   `apex_bundle_sol_per_min` in `ladder`/`flow`; rows `apex_bundle_2` … `apex_bundle_10` (build `67f3be5a3a43`).
+- **7 Dec 2026** — Manifest's global orders: orders of market makers backed by one deposit per token across markets (most
+  of the live orders on 7 Dec). The bot used to pass no global account, so matching stopped at the first global order; now
+  the swap names the output token's global account and its vault where the market's first orders have a global one. Hylo's
+  USDC pair: hyUSD minted for USDC 1:1 and redeemed with a 0.2 % fee. The DiabloArb executor in the network has both since the
+  same day. Both are gated like DLMM Pro (the programs' deployment slots, read once a minute); an empty
+  `manifestglobal-slots.txt` / `hylousdc-slots.txt` next to the binary turns one off by hand (build `6250ee27520d`).
 
 ## 15. Glossary
 
