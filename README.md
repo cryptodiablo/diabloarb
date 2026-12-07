@@ -46,8 +46,9 @@ unchanged**, and the old binary updates itself to the new one on its next restar
 - **Manifest's global orders, Hylo's hyUSD/USDC (7 Dec 2026, build `6250ee27520d`).** Two more places to find a trade.
   On Manifest most live orders are *global* — one deposit backs a market maker's orders on many markets — and the bot
   could not trade with them before: now it can, so a Manifest market shows its full depth. Hylo mints hyUSD for USDC at
-  1:1 and redeems it at 0.2 %: routes can now use both. Nothing to set. If either program is upgraded, the bot stops
-  using the new part by itself until a build that knows the new version.
+  1:1 and redeems it with a 0.2 % fee: routes can now use both. Nothing to set. If either program is upgraded, the bot stops
+  using the new part by itself until a build that knows the new version. ZeroFi upgraded its program on 5 December and its
+  routes paused by themselves; checked and on again since build `0c4fe0ba8653`.
 - **Apex bundles (7 Dec 2026, build `67f3be5a3a43`).** `apex_bundle = true` sends atomic bundles through OrbitFlare Apex to
   Jito's leaders: a bundle without profit is dropped — nothing is paid. Your own Apex key (`apex_bundle_api_key`, else
   `apex_api_key`), tips from 0.001 SOL paid only on a win, up to 2 bundles a second per key (that is the default pace),
@@ -308,7 +309,8 @@ senders once you see wins.
   сделку. На Manifest большинство живых заявок — *глобальные*: один депозит маркет-мейкера обеспечивает его заявки сразу
   на многих рынках. Раньше бот с ними торговать не мог, теперь видит всю глубину рынка. Hylo выпускает hyUSD за USDC
   один к одному и выкупает обратно с комиссией 0,2 % — маршруты могут идти и через это. Ничего настраивать не нужно.
-  Если программу обновят, бот сам перестанет пользоваться новой частью до сборки, которая знает новую версию.
+  Если программу обновят, бот сам перестанет пользоваться новой частью до сборки, которая знает новую версию. ZeroFi
+  обновила свою программу 5 декабря, и её маршруты сами встали; проверено, работают снова со сборки `0c4fe0ba8653`.
 - **Пакеты Apex (07.12.2026, сборка `67f3be5a3a43`).** `apex_bundle = true` — пакеты «всё или ничего» через OrbitFlare Apex к
   лидерам Jito: пакет без прибыли не попадает в блок и ничего не стоит. Свой ключ Apex (`apex_bundle_api_key`, пусто —
   `apex_api_key`), чаевые от 0,001 SOL и только с выигрыша, до 2 пакетов в секунду на ключ (такой темп и по умолчанию),

@@ -722,6 +722,8 @@ whole unless they remove keys first.
   USDC pair: hyUSD minted for USDC 1:1 and redeemed with a 0.2 % fee. The DiabloArb executor in the network has both since the
   same day. Both are gated like DLMM Pro (the programs' deployment slots, read once a minute); an empty
   `manifestglobal-slots.txt` / `hylousdc-slots.txt` next to the binary turns one off by hand (build `6250ee27520d`).
+- **8 Dec 2026** — ZeroFi: the program's deployments of 7 December are checked, quotes unchanged; its routes, paused by the gate
+  since 5 December, are on again (build `0c4fe0ba8653`).
 
 ## 15. Glossary
 
