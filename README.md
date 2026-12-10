@@ -43,6 +43,12 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **BisonFi (10 Dec 2026, build `8c8b7c0a97e8`).** Routes can go through BisonFi, the largest market maker's pool on Solana by
+  volume, via the DFlow aggregator (BisonFi accepts swaps only from aggregators): quoted to the unit as the program pays, checked
+  on the program itself and on the network's swaps. Gated like ZeroFi: an upgrade of BisonFi, DFlow or its price program pauses
+  these routes by themselves until a build that knows the new version. Also fixed: Meteora Pools (DAMM v1) quotes with the
+  vault's own LP supply (vault 0.9.5), and Manifest's new single-pass buy. ZeroFi's deployment of 8 December is checked and on.
+  Nothing to set.
 - **Manifest's global orders, Hylo's hyUSD/USDC (7 Dec 2026, build `6250ee27520d`).** Two more places to find a trade.
   On Manifest most live orders are *global* — one deposit backs a market maker's orders on many markets — and the bot
   could not trade with them before: now it can, so a Manifest market shows its full depth. Hylo mints hyUSD for USDC at
@@ -187,6 +193,7 @@ Arbitrage routes (2 or 3 swaps, starting and ending in SOL, USDC or USDT) across
 | GoonFi v2 | a market maker's pools at its own bid/ask price |
 | Archer | market makers' books of price levels |
 | ZeroFi | a market maker's pools at its own quoted price |
+| BisonFi (via DFlow) | a market maker's pools at its own quoted price |
 
 SPL Token and Token-2022 coins are supported (tokens with an active transfer hook are skipped). Any pool of these
 DEXs can be put in your own markets file; the live `mp.toml` picks the ones where the arbitrage is happening.
@@ -305,6 +312,12 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **BisonFi (10.12.2026, сборка `8c8b7c0a97e8`).** Маршруты могут идти через BisonFi — крупнейший по обороту пул маркет-мейкера
+  на Solana — через агрегатор DFlow (BisonFi принимает обмены только от агрегаторов): котировка до единицы, как платит программа,
+  проверена на самой программе и на сделках сети. Как у ZeroFi: обновление BisonFi, DFlow или её программы цены само ставит эти
+  маршруты на паузу до сборки, которая знает новую версию. Ещё исправлено: котировки Meteora Pools (DAMM v1) — по счётчику долей
+  хранилища (хранилище 0.9.5) и новый однопроходный выкуп Manifest. Выкладка ZeroFi от 8 декабря проверена и включена. Настраивать
+  ничего не нужно.
 - **Глобальные заявки Manifest, hyUSD/USDC у Hylo (07.12.2026, сборка `6250ee27520d`).** Ещё два места, где бот находит
   сделку. На Manifest большинство живых заявок — *глобальные*: один депозит маркет-мейкера обеспечивает его заявки сразу
   на многих рынках. Раньше бот с ними торговать не мог, теперь видит всю глубину рынка. Hylo выпускает hyUSD за USDC
@@ -419,7 +432,8 @@ senders once you see wins.
 Meteora DLMM, DLMM Pro, DAMM v2, Pools (DAMM v1) и DBC; Pump.fun AMM (PumpSwap); Raydium AMM v4, CPMM и CLMM; Orca Whirlpool и
 Orca v2 / SPL Token Swap; PancakeSwap CLMM; Byreal CLMM; DefiTuna Fusion; Manifest (книга заявок, в том числе глобальные); MetaDAO Futarchy;
 Hylo Exchange (выпуск и выкуп x-токенов и hyUSD по цене оракула, hyUSD ↔ USDC); GoonFi v2 (пулы маркет-мейкера по его цене);
-Archer (книги ценовых уровней маркет-мейкеров); ZeroFi (пулы маркет-мейкера по его цене).
+Archer (книги ценовых уровней маркет-мейкеров); ZeroFi (пулы маркет-мейкера по его цене); BisonFi через DFlow (пулы
+маркет-мейкера по его цене).
 Монеты SPL Token и Token-2022 (кроме токенов с действующим transfer hook).
 
 ### Установка и запуск

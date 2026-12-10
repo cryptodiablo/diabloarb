@@ -41,7 +41,7 @@
   time the program checks whether a profitable route exists and how big the trade should be. **If the profit does not
   cover what that very transaction costs (fee + priority + tip), the trade does not happen** (§5).
 - Base tokens: **SOL (as WSOL), USDC, USDT**. Supported DEXs: USER_CONFIG.md §1 (Meteora incl. DLMM Pro, PumpSwap, Raydium, Orca,
-  PancakeSwap, Byreal, DefiTuna, Manifest, MetaDAO, Hylo Exchange, GoonFi, Archer, ZeroFi…). Coins with an active transfer hook are skipped.
+  PancakeSwap, Byreal, DefiTuna, Manifest, MetaDAO, Hylo Exchange, GoonFi, Archer, ZeroFi, BisonFi…). Coins with an active transfer hook are skipped.
 - Capital: the wallet's WSOL/USDC/USDT plus, with `flashloan = true`, a shared vault that lends for the duration of a
   single transaction (repaid inside it). **7% of each realized profit** goes to the vault; the rest stays in the wallet.
   No fee on losses or misses.
@@ -724,6 +724,12 @@ whole unless they remove keys first.
   `manifestglobal-slots.txt` / `hylousdc-slots.txt` next to the binary turns one off by hand (build `6250ee27520d`).
 - **8 Dec 2026** — ZeroFi: the program's deployments of 7 December are checked, quotes unchanged; its routes, paused by the gate
   since 5 December, are on again (build `0c4fe0ba8653`).
+- **10 Dec 2026** — BisonFi (`BiSoNHVpsVZW2F7rx2eQ59yQwKxzU5NvBcmKshCSUypi`) as a venue, through the DFlow aggregator
+  (`DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH`, action `BisonFiSwap`): BisonFi takes swaps only from aggregators. Quoted to the unit as
+  the program pays (checked on the program, on DFlow's ELF and on the network's swaps); one pool once a route; a price older than
+  4 slots is skipped. The DiabloArb executor in the network has the hop since 10 Dec 02:07 МСК. Gated on BisonFi, DFlow and the
+  market-tick program like ZeroFi. Also: Meteora Pools (DAMM v1) quotes use the vault's tracked LP supply (vault 0.9.5);
+  Manifest's buy with quote in one pass (its deployment of 9 Dec); ZeroFi's deployments of 8 Dec checked (build `8c8b7c0a97e8`).
 
 ## 15. Glossary
 
