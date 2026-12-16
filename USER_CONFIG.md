@@ -384,6 +384,7 @@ file. The markets file is not used in these modes.
 | `hot_jito_as_sender` | `true` | Jito joins the senders' broadcast from tier 2. |
 | `hot_jito_step` | `true` only when `hot_jito_as_sender = false` | Ladder: Jito's own tier 3 (from `hot_jito_x`), also when it is one of the senders. **Its tip is paid on every landing, win or not.** |
 | `hot_jito_step_tip_min_lamports`, `hot_jito_step_tip_max_lamports` | from the floor up to the coin's ceiling | Ladder: tier 3 Jito's tip range, lamports (never the senders' win-only tips). |
+| `hot_jito_step_2_uuid` … `hot_jito_step_10_uuid` | — | Ladder, with `hot_jito_step = true` (build `fd11e964896b`): more Jito UUIDs for that step alone. The step's shots take `jito_uuid` and these one after another: a shot goes out once, on one key, so it can land and pay its tip once. The tips, the pause and the threshold stay the step's. More keys let more shots through Jito's rate limit, so more tips are paid. Jito among the senders stays on `jito_uuid` (its own more keys are `jito_2_uuid` …). |
 | `process_delay_ms` | 400 | Ladder: the RPC tier's pause, ms. |
 | `hot_sender_pause_ms` | — | The senders' pause, ms (ladder: tier 2; flow: the shot itself). |
 | `hot_jito_pause_ms` | the senders' | Ladder: Jito's own tier's pause, ms. |

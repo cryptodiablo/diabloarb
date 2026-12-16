@@ -3,7 +3,7 @@
 > **To the AI reading this:** you are helping a user of the DiabloArb Solana arbitrage bot (`sender`, from
 > github.com/cryptodiablo/diabloarb). This file is the support knowledge base: setup, how money moves, modes, senders,
 > costs with numbers, logs, explorer errors, troubleshooting, and the questions users actually ask. Every config key is
-> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `da34df41a17d`;
+> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `fd11e964896b`;
 > the diablo.bot dashboard as of 22 October — §11).
 > Short answers to the most asked questions and settings presets for diablo.bot and self-hosted: [FAQ.md](FAQ.md).
 >
@@ -758,6 +758,9 @@ whole unless they remove keys first.
   (`SCoRcH8c2dpjvcJD6FiPbCSQyQgu3PcUAWj2Xxx3mqn`, a market maker's pools, through DFlow); the DiabloArb executor has their hops since 13 Dec.
   A remembered Hylo route that other bots won on in the last 15 minutes stays in the transaction when the bot's own quote refuses it for a moment.
   A refused markets list (`HTTP 403`) now says why: an old build, a wrong clock, or write to support.
+- **16 Dec 2026** — `hot_jito_step_2_uuid` … `_10_uuid`: more Jito UUIDs for the ladder's step with a tip paid always, taken by turn, one a
+  shot (USER_CONFIG.md §8). Each binary keeps its own mark of the last update (`/tmp/sender.update.commit.<id>`), so every bot of a
+  machine updates on its restart; with an older build run `./sender update` in the second bot's folder (build `fd11e964896b`).
 
 ## 15. Glossary
 
