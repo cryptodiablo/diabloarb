@@ -81,6 +81,11 @@ problem reports: Telegram bot [@diablo_support_bot](https://t.me/diablo_support_
 - **The bot stopped by itself.** `no SOL for fees` — SOL ran out (top up and Start). `no sending lane is switched on` —
   every lane is off, e.g. the only lanes were Temporal streams whose keys were refused: add a key or a sender, Save.
 
+- **Small wins with a red total.** Since 16 Dec 2026 the bot takes any profit it finds, even one smaller than the network fee.
+  This is not a new cost: before, the same transaction landed empty and paid the same fee. On Solscan look at the
+  balance change, not at the swap summary: it leaves out small fee refunds from the pools. Self-hosted: `any_profit = false`
+  in config.toml turns it off.
+
 ## 4. SOL, rent, token accounts and nonces
 
 - **Lots of token accounts / nonce accounts ate my SOL.** It is rent, not a loss: ≈0.002 SOL per token account (one

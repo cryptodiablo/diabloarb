@@ -3,7 +3,7 @@
 > **To the AI reading this:** you are helping a user of the DiabloArb Solana arbitrage bot (`sender`, from
 > github.com/cryptodiablo/diabloarb). This file is the support knowledge base: setup, how money moves, modes, senders,
 > costs with numbers, logs, explorer errors, troubleshooting, and the questions users actually ask. Every config key is
-> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 7 December 2026 (build `67f3be5a3a43`;
+> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `6a9956982a90`;
 > the diablo.bot dashboard as of 22 October — §11).
 > Short answers to the most asked questions and settings presets for diablo.bot and self-hosted: [FAQ.md](FAQ.md).
 >
@@ -38,8 +38,9 @@
 - Arbitrage bots on Solana earn by trading cycles like SOL → coin → SOL across two or more DEX pools. DiabloArb
   follows **which coins those bots are earning on right now** and sends its own transactions on the same coins.
 - Each transaction calls the **DiabloArb executor** program (`DiabLokxisGR8P4Qqp2QL6PmBhhVsdzPstCE4WoLxc5z`). At execution
-  time the program checks whether a profitable route exists and how big the trade should be. **If the profit does not
-  cover what that very transaction costs (fee + priority + tip), the trade does not happen** (§5).
+  time the program checks whether a profitable route exists and how big the trade should be. **Each transaction carries the
+  least profit it takes**: its whole cost (fee + priority + tip) where a miss is cheaper than a small win, and any profit
+  above zero where the transaction lands and pays its fee either way (§5).
 - Base tokens: **SOL (as WSOL), USDC, USDT**. Supported DEXs: USER_CONFIG.md §1 (Meteora incl. DLMM Pro, PumpSwap, Raydium, Orca,
   PancakeSwap, Byreal, DefiTuna, Manifest, MetaDAO, Hylo Exchange, GoonFi, Archer, ZeroFi, BisonFi…). Coins with an active transfer hook are skipped.
 - Capital: the wallet's WSOL/USDC/USDT plus, with `flashloan = true`, a shared vault that lends for the duration of a
@@ -180,16 +181,26 @@ Every landed transaction pays the **network fee** (5 000 lamports) plus its **pr
 instruction inside the transaction: it is paid only if the transaction succeeds. Transactions that never land (dropped,
 expired) cost nothing.
 
-**Required profit includes the tip.** For every copy the bot sends, the minimum profit the program must reach is raised
-to that copy's own cost: base fee + priority (on the full compute limit) + the tip drawn for that copy. A route that
-does not cover its own tip and fees never executes. There is no "required profit" key — it is automatic. The vault's
-7% is checked too: the profit after it must still reach that minimum.
+**Required profit.** For a bundle and for a sender that fails without a profit, the minimum profit the program must reach is
+that copy's own cost: base fee + priority (on the full compute limit) + the tip drawn for that copy. A route that does not
+cover them never executes. The vault's 7% is checked too: the profit after it must still reach that minimum.
+
+**Any profit on always-landing copies** (from build `6a9956982a90`, `any_profit = true` by default). An always-landing copy pays its
+fee whether it finds a trade or not, so from this build it takes any profit above zero. Example: the fee is 5,155 lamports
+and the trade brings 3,843. The result is −1,312; an empty landing would be −5,155. That is why a list of wins may show
+small ones with a red total: it is not a new cost. Such a win never costs more than an empty landing: the program
+rolls the trade back unless something is left after the 7%, and a wallet without its PumpSwap volume account (its
+first PumpSwap buy makes it, ≈0.0007 SOL of rent) keeps the old minimum until it has one. `any_profit = false` brings the old
+minimum back, without a restart.
+
+**A swap that looks like a loss on Solscan.** Its summary shows the swaps but leaves out small fee refunds the pools pay into
+the same transaction (Meteora DLMM Pro, DAMM v2 and others). Look at the token balance change of the wallet's account.
 
 | Lane type | Miss (no profit) | Win |
 |---|---|---|
 | **Bundles** — Temporal bundles, Helius bundles, Astralane bundles (`astralane_bundle`), Jito bundles (`jito_bundle`), Apex bundles (`apex_bundle`), Harmonic bundles, Jito with `jito_classic = true` | Dropped whole: **nothing paid** | fee + priority + tip, covered by the profit |
 | **Senders that fail without profit** — Helius, Temporal, Astralane, Falcon, 0slot, NextBlock, Stellium, Flashblock, HelloMoon, Fast, Apex, Jito (default) | Lands as failed (`0x7 NoProfit`): **fee + priority paid, tip not** | fee + priority + tip |
-| **Always-landing** — RPC copies (`spam_rpc`), Helius SWQoS (unless `helius_swqos_require_profit = true`: then it fails without profit like the senders, tip unpaid), Fast SWQoS, Jito with `jito_require_profit = false` (in `markets` mode only: `ladder` and `flow` do not read the key), ladder step-3 Jito (`hot_jito_step`) | Lands as an empty success: **fee + priority (+ tip, where it has one) paid** | same + profit |
+| **Always-landing** — RPC copies (`spam_rpc`), Helius SWQoS (unless `helius_swqos_require_profit = true`: then it fails without profit like the senders, tip unpaid), Fast SWQoS, Jito with `jito_require_profit = false` (in `markets` mode only: `ladder` and `flow` do not read the key), ladder step-3 Jito (`hot_jito_step`) | Lands as an empty success: **fee + priority (+ tip, where it has one) paid** | same cost, and any profit above zero is kept (`any_profit`) |
 
 `require_profit=true` in a sender's start line means its tip is paid only on a win.
 
@@ -552,6 +563,8 @@ whole unless they remove keys first.
 - **Why so many token accounts?** One per coin traded; ≈0.002 SOL rent each, returned when closed (§4).
 - **Net is positive but my balance went down?** Rent in token/nonce accounts (§4) — the dashboard shows it as `+X rent`.
 - **Why many failed transactions?** `0x7 NoProfit` = someone took the opportunity first (§10); they cost fee + priority.
+- **Why do I see wins with a red total?** The win is smaller than the network fee, and that fee is paid either way; an empty
+  landing costs the same fee with nothing back (§5, `any_profit`).
 - **Why are some coins never traded?** Coins with an active transfer hook and pools of unsupported DEXs are skipped.
 - **How do I update / roll back?** Restart updates. To stay on a build: `DIABLO_SENDER_AUTO_UPDATE=0`.
 - **Test without spending?** `DIABLO_SENDER_DRY=1 ./sender config.toml`.
@@ -730,6 +743,8 @@ whole unless they remove keys first.
   4 slots is skipped. The DiabloArb executor in the network has the hop since 10 Dec 02:07 МСК. Gated on BisonFi, DFlow and the
   market-tick program like ZeroFi. Also: Meteora Pools (DAMM v1) quotes use the vault's tracked LP supply (vault 0.9.5);
   Manifest's buy with quote in one pass (its deployment of 9 Dec); ZeroFi's deployments of 8 Dec checked (build `8c8b7c0a97e8`).
+- **16 Dec 2026** — `any_profit` (on by default): copies that land and pay whatever they find take any profit above zero
+  instead of only one that covers their own cost; bundles and senders that fail without a profit as before (§5, build `6a9956982a90`).
 
 ## 15. Glossary
 

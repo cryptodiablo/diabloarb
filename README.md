@@ -43,6 +43,13 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Any profit is taken (16 Dec 2026, build `6a9956982a90`).** A copy that lands and pays its fee whatever it finds (the RPC lane, Jito with
+  the tip always paid) now takes any profit above zero. Before, a profit smaller than the copy's own cost was left: the
+  transaction landed empty and paid the same fee. So you may see small wins with a red total. This is not a new cost, the
+  fee was paid before too; now a part of it comes back. Bundles and senders that charge a tip only on a win work as before.
+  On Solscan look at the balance change, not at the swap summary: it leaves out small fee refunds from the pools. A new wallet
+  starts taking small profits after its first PumpSwap buy, which opens a small account at PumpSwap. To turn it off:
+  `any_profit = false` in config.toml, no restart needed.
 - **BisonFi (10 Dec 2026, build `8c8b7c0a97e8`).** Routes can go through BisonFi, the largest market maker's pool on Solana by
   volume, via the DFlow aggregator (BisonFi accepts swaps only from aggregators): quoted to the unit as the program pays, checked
   on the program itself and on the network's swaps. Gated like ZeroFi: an upgrade of BisonFi, DFlow or its price program pauses
@@ -312,6 +319,13 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Бот берёт любую прибыль (16.12.2026, сборка `6a9956982a90`).** Копия, которая садится и платит комиссию в любом случае (канал RPC,
+  Jito с чаевыми «всегда»), теперь забирает любую прибыль больше нуля. Раньше прибыль меньше стоимости самой копии
+  оставалась на месте: транзакция садилась пустой и платила ту же комиссию. Поэтому в списке появятся маленькие
+  выигрыши с красным итогом. Это не новый расход: комиссия списывалась и раньше, а теперь часть её возвращается. Пакеты и
+  сервисы, где чаевые платятся только с выигрыша, работают как прежде. На Solscan смотрите изменение баланса, а не сводку
+  обменов: в ней нет мелких возвратов комиссии от пулов. Новый кошелёк начнёт брать мелкую прибыль после первой покупки
+  на PumpSwap: она открывает там небольшой счёт. Выключить: `any_profit = false` в config.toml, перезапуск не нужен.
 - **BisonFi (10.12.2026, сборка `8c8b7c0a97e8`).** Маршруты могут идти через BisonFi — крупнейший по обороту пул маркет-мейкера
   на Solana — через агрегатор DFlow (BisonFi принимает обмены только от агрегаторов): котировка до единицы, как платит программа,
   проверена на самой программе и на сделках сети. Как у ZeroFi: обновление BisonFi, DFlow или её программы цены само ставит эти

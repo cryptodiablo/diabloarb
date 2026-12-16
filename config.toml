@@ -37,6 +37,7 @@ gas_file = "gas.json" # runtime vars JSON file (for {var} placeholders)
 # geyser_accounts_per_filter = 200   # Chainstack takes at most 200 accounts a filter (default 500)
 
 spam_rpc = true # enable main RPC send loop
+# any_profit = false # leave a profit smaller than the copy's own fee (default true: an RPC copy pays its fee either way, so it takes any profit; build 6a9956982a90+)
 
 min_priority_fee = "{enable_min_prio}" # base min priority fee (lamports)
 max_priority_fee = "{enable_max_prio}" # base max priority fee (lamports)
