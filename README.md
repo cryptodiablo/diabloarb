@@ -43,6 +43,14 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Paused DEXes are back, Deriverse and Scorch are new (16 Dec 2026, build `da34df41a17d`). Restart the bot once.** The bot routes through
+  some DEXes only at a program version it was checked against. After their upgrades the builds before this one had paused BisonFi
+  (since 10 December), Meteora DLMM Pro (11 December), ZeroFi (14 December) and Hylo's hyUSD/USDC (15 December), and said nothing about it.
+  All four are on again. New: **Deriverse**, an order book and a pool in one market, and **Scorch**, a market maker's pools through the
+  DFlow aggregator. From now on the bot reads the list of checked versions from our server every minute, so an upgraded DEX
+  comes back without a new build; with no answer from the server it goes on with the versions it knows. The log names the DEXes that
+  are on at the start (`🧩 DEX versions checked, on: …`) and every pause (`⏸️ … paused`) and return (`▶️ … on again`).
+  Nothing to set.
 - **Hylo routes fixed (16 Dec 2026, build `ad45d74de0e1`).** Hylo mints and burns its stablecoin hyUSD instead of moving it to a pool, and the
   bot missed that step when it read the routes other bots win on: such a route never reached its transactions whole. Now it does
   (hyUSD against ZEC and USDC). Hylo also upgraded its program on 15 December, and the bot's swaps of the x-tokens (xZEC and
@@ -206,6 +214,8 @@ Arbitrage routes (2 or 3 swaps, starting and ending in SOL, USDC or USDT) across
 | Archer | market makers' books of price levels |
 | ZeroFi | a market maker's pools at its own quoted price |
 | BisonFi (via DFlow) | a market maker's pools at its own quoted price |
+| Scorch (via DFlow) | a market maker's pools at its own quoted price |
+| Deriverse | an order book and a pool in one market |
 
 SPL Token and Token-2022 coins are supported (tokens with an active transfer hook are skipped). Any pool of these
 DEXs can be put in your own markets file; the live `mp.toml` picks the ones where the arbitrage is happening.
@@ -324,6 +334,14 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Биржи на паузе вернулись, новые — Deriverse и Scorch (16.12.2026, сборка `da34df41a17d`). Перезапустите бота один раз.** Через часть бирж бот
+  ходит только на той версии программы, с которой сверен его расчёт. После их обновлений прежние сборки поставили на паузу BisonFi
+  (с 10 декабря), Meteora DLMM Pro (с 11 декабря), ZeroFi (с 14 декабря) и обмен hyUSD/USDC у Hylo (с 15 декабря) и никак об этом
+  не сообщали. Все четыре снова включены. Новые: **Deriverse** — книга заявок и пул в одном рынке, и **Scorch** — пулы
+  маркет-мейкера через агрегатор DFlow. Теперь бот раз в минуту берёт список проверенных версий с нашего сервера, и обновлённая
+  биржа возвращается без новой сборки; сервер не отвечает — бот работает на тех версиях, которые знает. В журнале видно, какие биржи
+  включены при запуске (`🧩 DEX versions checked, on: …`), какая встала (`⏸️ … paused`) и какая вернулась (`▶️ … on again`).
+  Настраивать ничего не нужно.
 - **Починены маршруты через Hylo (16.12.2026, сборка `ad45d74de0e1`).** Hylo выпускает и сжигает свой стейблкоин hyUSD, а не переводит его в
   пул, и бот терял этот шаг, когда разбирал маршруты чужих побед: целиком такой маршрут в его транзакции не попадал. Теперь
   попадает (hyUSD против ZEC и USDC). Кроме того, 15 декабря Hylo обновила программу, и обмен x-токенов (xZEC и других) у бота
@@ -456,8 +474,8 @@ senders once you see wins.
 Meteora DLMM, DLMM Pro, DAMM v2, Pools (DAMM v1) и DBC; Pump.fun AMM (PumpSwap); Raydium AMM v4, CPMM и CLMM; Orca Whirlpool и
 Orca v2 / SPL Token Swap; PancakeSwap CLMM; Byreal CLMM; DefiTuna Fusion; Manifest (книга заявок, в том числе глобальные); MetaDAO Futarchy;
 Hylo Exchange (выпуск и выкуп x-токенов и hyUSD по цене оракула, hyUSD ↔ USDC); GoonFi v2 (пулы маркет-мейкера по его цене);
-Archer (книги ценовых уровней маркет-мейкеров); ZeroFi (пулы маркет-мейкера по его цене); BisonFi через DFlow (пулы
-маркет-мейкера по его цене).
+Archer (книги ценовых уровней маркет-мейкеров); ZeroFi (пулы маркет-мейкера по его цене); BisonFi и Scorch через DFlow (пулы
+маркет-мейкеров по их цене); Deriverse (книга заявок и пул в одном рынке).
 Монеты SPL Token и Token-2022 (кроме токенов с действующим transfer hook).
 
 ### Установка и запуск

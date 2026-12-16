@@ -3,7 +3,7 @@
 > **To the AI reading this:** you are helping a user of the DiabloArb Solana arbitrage bot (`sender`, from
 > github.com/cryptodiablo/diabloarb). This file is the support knowledge base: setup, how money moves, modes, senders,
 > costs with numbers, logs, explorer errors, troubleshooting, and the questions users actually ask. Every config key is
-> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `ad45d74de0e1`;
+> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `da34df41a17d`;
 > the diablo.bot dashboard as of 22 October — §11).
 > Short answers to the most asked questions and settings presets for diablo.bot and self-hosted: [FAQ.md](FAQ.md).
 >
@@ -42,7 +42,7 @@
   least profit it takes**: its whole cost (fee + priority + tip) where a miss is cheaper than a small win, and any profit
   above zero where the transaction lands and pays its fee either way (§5).
 - Base tokens: **SOL (as WSOL), USDC, USDT**. Supported DEXs: USER_CONFIG.md §1 (Meteora incl. DLMM Pro, PumpSwap, Raydium, Orca,
-  PancakeSwap, Byreal, DefiTuna, Manifest, MetaDAO, Hylo Exchange, GoonFi, Archer, ZeroFi, BisonFi…). Coins with an active transfer hook are skipped.
+  PancakeSwap, Byreal, DefiTuna, Manifest, MetaDAO, Hylo Exchange, GoonFi, Archer, ZeroFi, BisonFi, Scorch, Deriverse…). Coins with an active transfer hook are skipped.
 - Capital: the wallet's WSOL/USDC/USDT plus, with `flashloan = true`, a shared vault that lends for the duration of a
   single transaction (repaid inside it). **7% of each realized profit** goes to the vault; the rest stays in the wallet.
   No fee on losses or misses.
@@ -749,6 +749,15 @@ whole unless they remove keys first.
   bot's transactions whole; before, it was missing. The x-token swaps follow Hylo's program of 15 December (its pair account is
   written now; before, they failed with `0x7d0`). Hylo redeems hyUSD only while the pair's collateral ratio is at most 1.5
   (build `ad45d74de0e1`).
+- **16 Dec 2026** — DEXes paused in older builds are on again, restart once (build `da34df41a17d`). Some DEXes are used only at a program version the
+  bot was checked against; builds before this one knew only their own versions and paused BisonFi (since DFlow's upgrade of 10 Dec),
+  Meteora DLMM Pro (11 Dec, program slot 480098866), ZeroFi (14 Dec) and Hylo's hyUSD/USDC (15 Dec), with no line in the log. Now the
+  list of checked versions is also read from `https://diabloarb.bot/venue-slots.txt` once a minute (USER_CONFIG.md §1), and the log
+  tells what is on (`🧩 DEX versions checked, on: …`), paused (`⏸️`) and back (`▶️`). New venues: Deriverse
+  (`DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD`, an order book and a pool in one market) and Scorch
+  (`SCoRcH8c2dpjvcJD6FiPbCSQyQgu3PcUAWj2Xxx3mqn`, a market maker's pools, through DFlow); the DiabloArb executor has their hops since 13 Dec.
+  A remembered Hylo route that other bots won on in the last 15 minutes stays in the transaction when the bot's own quote refuses it for a moment.
+  A refused markets list (`HTTP 403`) now says why: an old build, a wrong clock, or write to support.
 
 ## 15. Glossary
 

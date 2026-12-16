@@ -12,8 +12,14 @@
 - It sends arbitrage transactions on Solana: a cycle of 2–3 swaps over DEX pools that starts and ends in the same base
   token — **SOL (as WSOL), USDC or USDT**. Supported DEXs: Meteora DLMM, DLMM Pro, DAMM v2, Pools (DAMM v1) and DBC; Pump.fun AMM
   (PumpSwap); Raydium AMM v4, CPMM and CLMM; Orca Whirlpool and Orca v2 / SPL Token Swap; PancakeSwap CLMM; Byreal
-  CLMM; DefiTuna Fusion; Manifest (order book, global orders included); MetaDAO Futarchy; Hylo Exchange (mint and redeem of its x-tokens xSOL, xHYPE, xBTC, xZEC, xONYC and of hyUSD at the Pyth oracle price, hyUSD ↔ USDC); GoonFi v2 (a market maker's pools at its own bid/ask price); Archer (market makers' books of price levels); ZeroFi (a market maker's pools at its own quoted price). SPL Token and Token-2022 coins (tokens with an
+  CLMM; DefiTuna Fusion; Manifest (order book, global orders included); MetaDAO Futarchy; Hylo Exchange (mint and redeem of its x-tokens xSOL, xHYPE, xBTC, xZEC, xONYC and of hyUSD at the Pyth oracle price, hyUSD ↔ USDC); GoonFi v2 (a market maker's pools at its own bid/ask price); Archer (market makers' books of price levels); ZeroFi (a market maker's pools at its own quoted price); BisonFi and Scorch (market makers' pools, through the DFlow aggregator); Deriverse (an order book and a pool in one market). SPL Token and Token-2022 coins (tokens with an
   active transfer hook are skipped). A pool of any other DEX in a markets file is ignored.
+- **Checked DEX versions** (build `da34df41a17d`): DLMM Pro, Archer, ZeroFi, BisonFi, Scorch, Deriverse, Hylo's hyUSD/USDC and Manifest's global
+  orders are used only at a program version the bot was checked against. The bot reads the list of checked versions once a minute from
+  `https://diabloarb.bot/venue-slots.txt` and adds it to its own; the list has a checksum and holds version numbers only, a list that
+  does not arrive or is damaged changes nothing. The log: `🧩 DEX versions checked, on: …` at the start, `⏸️ Meteora DLMM Pro: paused — …`
+  after an upgrade, `▶️ … on again` when the new version is checked. The environment variable `DIABLO_VENUE_SLOTS_URL` set empty turns the
+  reading off; a file `<name>-slots.txt` next to the binary (e.g. `dlmmpro-slots.txt`) goes before both, an empty one turns the DEX off.
 - The trade is executed on chain by the DiabloArb executor program (`DiabLokxis…`). The program searches the best
   size itself at execution time, up to **the wallet's base-token balance plus, with `flashloan = true`, the whole
   flash-loan vault**. If there is no profit at that moment, the transaction does nothing (or fails, see §5).
