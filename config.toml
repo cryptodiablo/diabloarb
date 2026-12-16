@@ -69,7 +69,8 @@ hot_jito_as_sender = true # Jito joins the senders' broadcast from tier 2
 # hot_jito_pause_ms = 250 # ladder: Jito's own tier's pause, ms (unset: the senders' pause)
 # hot_jito_step_tip_min_lamports = 10000 # ladder: Jito's own tier's tip, paid on EVERY landing (unset: the floor up to
 # hot_jito_step_tip_max_lamports = 1000000 #   the coin's ceiling)
-# hot_jito_step_2_uuid = ""          # more Jito UUIDs for this step, _2 to _10: its shots take them by turn
+# hot_jito_step_2 = true               # ladder: one more stream of that tier (_2 to _10), each with its own _uuid, _tip_min_lamports,
+# hot_jito_step_2_uuid = ""            #   _tip_max_lamports, _sol_per_min, _cooldown_ms, _region, _all_endpoints, _note; unset: the first's
 # hot modes: each sender's tips are its own <name>_tip_min/max_lamports (sender blocks below), paid only on a win;
 # their priority is hot_sender_min/max_priority_fee
 # ladder: the RPC tier's pause is process_delay_ms (above)

@@ -43,10 +43,12 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
-- **More Jito keys for the step that always pays its tip, and updates for several bots on one machine (16 Dec 2026, build `fd11e964896b`).** In
-  ladder with `hot_jito_step = true`, add `hot_jito_step_2_uuid` … `hot_jito_step_10_uuid`: the step's shots take the keys by turn, each
-  shot goes out once. Two bots in folders of their own on one machine now both update on a restart; before, only the first one did (if
-  yours stayed on an old build, run `./sender update` in its folder once).
+- **More streams of Jito with a tip paid always, and updates for several bots on one machine (16 Dec 2026, build `bd8fecb78553`).** In ladder with
+  `hot_jito_step = true`, add streams `hot_jito_step_2` … `hot_jito_step_10`: each has its own UUID, tips, threshold, pause and regions,
+  what you leave out is the first stream's (USER_CONFIG.md). The streams share one nonce a coin: of the copies in flight one lands and pays
+  its tip, but after it the next one can land and pay again, so more streams mean more tips. Two bots in folders of their own on one
+  machine now both update on a restart; before, only the first one did (if yours stayed on an old build, run `./sender update` in its
+  folder once).
 - **Paused DEXes are back, Deriverse and Scorch are new (16 Dec 2026, build `da34df41a17d`). Restart the bot once.** The bot routes through
   some DEXes only at a program version it was checked against. After their upgrades the builds before this one had paused BisonFi
   (since 10 December), Meteora DLMM Pro (11 December), ZeroFi (14 December) and Hylo's hyUSD/USDC (15 December), and said nothing about it.
@@ -338,10 +340,12 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
-- **Ещё ключи Jito для шага с чаевыми всегда и обновление нескольких ботов на одной машине (16.12.2026, сборка `fd11e964896b`).** В ladder при
-  `hot_jito_step = true` добавьте `hot_jito_step_2_uuid` … `hot_jito_step_10_uuid`: выстрелы этого шага берут ключи по очереди, каждый
-  уходит один раз. Два бота в разных папках на одной машине теперь оба обновляются при перезапуске; раньше — только первый (если ваш
-  остался на старой сборке, один раз выполните `./sender update` в его папке).
+- **Ещё потоки Jito с чаевыми всегда и обновление нескольких ботов на одной машине (16.12.2026, сборка `bd8fecb78553`).** В ladder при
+  `hot_jito_step = true` можно добавить потоки `hot_jito_step_2` … `hot_jito_step_10`: у каждого свой UUID, чаевые, порог, пауза и
+  регионы, а что не задано — берётся у первого (USER_CONFIG.md). Nonce на монету у потоков общий: из копий в полёте садится и платит чаевые
+  одна, но после неё следующая может сесть и заплатить снова, поэтому чем больше потоков, тем больше чаевых. Два бота в разных папках на
+  одной машине теперь оба обновляются при перезапуске; раньше — только первый (если ваш остался на старой сборке, один раз выполните
+  `./sender update` в его папке).
 - **Биржи на паузе вернулись, новые — Deriverse и Scorch (16.12.2026, сборка `da34df41a17d`). Перезапустите бота один раз.** Через часть бирж бот
   ходит только на той версии программы, с которой сверен его расчёт. После их обновлений прежние сборки поставили на паузу BisonFi
   (с 10 декабря), Meteora DLMM Pro (с 11 декабря), ZeroFi (с 14 декабря) и обмен hyUSD/USDC у Hylo (с 15 декабря) и никак об этом
