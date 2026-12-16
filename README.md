@@ -43,6 +43,11 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Hylo routes fixed (16 Dec 2026, build `ad45d74de0e1`).** Hylo mints and burns its stablecoin hyUSD instead of moving it to a pool, and the
+  bot missed that step when it read the routes other bots win on: such a route never reached its transactions whole. Now it does
+  (hyUSD against ZEC and USDC). Hylo also upgraded its program on 15 December, and the bot's swaps of the x-tokens (xZEC and
+  others) were refused: fixed too. Nothing to set. Hylo redeems hyUSD only while a pair's collateral is at most 1.5 times its
+  stablecoin, so these routes come and go.
 - **Any profit is taken (16 Dec 2026, build `6a9956982a90`).** A copy that lands and pays its fee whatever it finds (the RPC lane, Jito with
   the tip always paid) now takes any profit above zero. Before, a profit smaller than the copy's own cost was left: the
   transaction landed empty and paid the same fee. So you may see small wins with a red total. This is not a new cost, the
@@ -319,6 +324,11 @@ senders once you see wins.
 Бот переписан с нуля. **Старые `config.toml`, `gas.json` и файл рынков работают без правок**, старый бинарник сам
 обновится до нового при следующем перезапуске.
 
+- **Починены маршруты через Hylo (16.12.2026, сборка `ad45d74de0e1`).** Hylo выпускает и сжигает свой стейблкоин hyUSD, а не переводит его в
+  пул, и бот терял этот шаг, когда разбирал маршруты чужих побед: целиком такой маршрут в его транзакции не попадал. Теперь
+  попадает (hyUSD против ZEC и USDC). Кроме того, 15 декабря Hylo обновила программу, и обмен x-токенов (xZEC и других) у бота
+  отклонялся — это тоже исправлено. Настраивать ничего не нужно. Hylo выкупает hyUSD, только пока обеспечение пары не больше
+  1,5 от её стейблкоина, поэтому такие маршруты то появляются, то пропадают.
 - **Бот берёт любую прибыль (16.12.2026, сборка `6a9956982a90`).** Копия, которая садится и платит комиссию в любом случае (канал RPC,
   Jito с чаевыми «всегда»), теперь забирает любую прибыль больше нуля. Раньше прибыль меньше стоимости самой копии
   оставалась на месте: транзакция садилась пустой и платила ту же комиссию. Поэтому в списке появятся маленькие

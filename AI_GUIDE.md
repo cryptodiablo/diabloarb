@@ -3,7 +3,7 @@
 > **To the AI reading this:** you are helping a user of the DiabloArb Solana arbitrage bot (`sender`, from
 > github.com/cryptodiablo/diabloarb). This file is the support knowledge base: setup, how money moves, modes, senders,
 > costs with numbers, logs, explorer errors, troubleshooting, and the questions users actually ask. Every config key is
-> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `6a9956982a90`;
+> in [USER_CONFIG.md](USER_CONFIG.md) — read both completely before answering. State of 16 December 2026 (build `ad45d74de0e1`;
 > the diablo.bot dashboard as of 22 October — §11).
 > Short answers to the most asked questions and settings presets for diablo.bot and self-hosted: [FAQ.md](FAQ.md).
 >
@@ -745,6 +745,10 @@ whole unless they remove keys first.
   Manifest's buy with quote in one pass (its deployment of 9 Dec); ZeroFi's deployments of 8 Dec checked (build `8c8b7c0a97e8`).
 - **16 Dec 2026** — `any_profit` (on by default): copies that land and pay whatever they find take any profit above zero
   instead of only one that covers their own cost; bundles and senders that fail without a profit as before (§5, build `6a9956982a90`).
+- **16 Dec 2026** — Hylo: a step that mints or burns hyUSD (against ZEC or USDC) is read from other bots' wins, so the route reaches the
+  bot's transactions whole; before, it was missing. The x-token swaps follow Hylo's program of 15 December (its pair account is
+  written now; before, they failed with `0x7d0`). Hylo redeems hyUSD only while the pair's collateral ratio is at most 1.5
+  (build `ad45d74de0e1`).
 
 ## 15. Glossary
 
