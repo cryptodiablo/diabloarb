@@ -259,6 +259,13 @@ manka_bundle_tip_max_lamports = 1000000
 # manka_bundle_region = "auto" # auto = the nearest, or fra, ams, nyc, rotate
 # manka_bundle_sol_per_min = 0.001 # ladder/flow: bundles only on coins at least this hot; unset = always
 
+titan_bundle = false # Titan Builder bundles (docs.titanbuilder.xyz/solana): no key; land only in GBX validators' slots, sent only before them
+titan_bundle_tip_min_lamports = 10000 # at least 5000; a higher tip is a higher place
+titan_bundle_tip_max_lamports = 200000
+# titan_bundle_cooldown_ms = 1000 # in ladder/flow this lane's own pace; at most 4 a second
+# titan_bundle_region = "auto" # auto = the nearest, or ams, fra, lon, ewr, tyo, rotate
+# titan_bundle_sol_per_min = 0.001 # ladder/flow: bundles only on coins at least this hot; unset = always
+
 aura = false # enable AuraBoost sender (auraboost.io; from 25 Oct 2026)
 aura_api_key = "" # Aura API key
 aura_tip_min_lamports = 1000000 # min 1 000 000
