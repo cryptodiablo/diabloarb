@@ -102,7 +102,7 @@ curve snipers, External for traders who buy migrated coins. Skipped buys show *n
 | **Slippage** | how far above the price right after their buy you still buy; above it the copy is not filled | 20% |
 | **Their buy, at least** | smaller buys of the source are not copied | 0.05 SOL |
 | **Crowd, at most** | skip a coin many wallets bought in the minute before | 20 wallets |
-| **First buy only** | only the wallet's first buy of a coin (in 30 min); their top-ups are not copied | on |
+| **First buy only** | only the wallet's first buy of a coin (in 30 min); their top-ups are not copied. Off: while you hold the coin, the same wallet's top-ups are copied too, each at your size, until **Per coin** is reached | on |
 | **Curve only** | copy only bonding-curve buys, not PumpSwap pools | off (both copied) |
 | **Coins quoted in other tokens** | copy coins priced in USDC and other tokens through that token | on |
 | **Their buy, at most** | larger buys of the source are not copied (with **at least**: a range) | off |
@@ -137,7 +137,7 @@ tier that fits is used; when none fits, the general settings above (**General**)
 range, if set, decides whether to copy at all. Tiers apply to wallets and lists, not to Scalper and "my coins".
 
 Always skipped, not configurable: transactions that also sell (arbitrage, sandwiches), mayhem-mode coins, coins whose
-transfers are hooked. A coin you already hold a copy of is not bought again by another source.
+transfers are hooked. A coin you already hold a copy of is not bought again by another source or another wallet of a list; the same wallet's top-ups are copied only with **First buy only** off.
 
 **Many users copy the same wallet:** there is no queue and no priority — whoever's slippage covers the price gets
 filled.
@@ -210,7 +210,8 @@ With 50% the bot sells half right after the migration; the rest follows the othe
 
 **Dev sold ≥ X% — sell all.** A creator dumping his own coin is the classic rug. With 50%: once the dev has sold half of
 what he held, your position sells at once. His holding is counted from his buys the bot saw; if it never saw them (an
-older coin), any sale of his counts as all. Such sales show the reason *dev sold*.
+older coin), any sale of his counts as all. The dev is the wallet that launched the coin, also when it was launched through a
+service that names its own account as the creator, or when the creator was changed later. Such sales show the reason *dev sold*.
 
 - A sale sells **exactly that position's tokens** — never more.
 - A coin that migrates from the curve to its PumpSwap pool keeps its position: the sale goes to the pool.
@@ -294,8 +295,9 @@ Always leave **Keep for arb** at 0.05 SOL if the user's Arb bot runs (it needs S
 enough. A buy needs about size + Keep for arb + 0.003 SOL free, or the copy is skipped as *balance*.
 
 **Copytrade and Scalper together.** Both run on the same wallet, and nothing is shared: each mode has its own on/off,
-size, slippage, exits, limits, day, **Keep for arb**, per-coin cap, priority fee and tip, and its own pause after failed
-buys (since 23.10.2026). Settings on the Copytrade tab never change Scalper's. Leave SOL for both: Copytrade's size × its
+size, slippage, exits, limits, day, **Keep for arb**, per-coin cap, priority fee and tip, and its own count of failed buys
+(since 23.10.2026). Settings on the Copytrade tab never change Scalper's, except **Pause after failed buys** (Limits, off by
+default), which both follow. Leave SOL for both: Copytrade's size × its
 open positions plus Scalper's, plus each one's Keep for arb.
 Scalper's own profiles are in [SCALPER.md](SCALPER.md).
 
@@ -311,12 +313,12 @@ The day runs from **00:00 Moscow time (MSK, UTC+3)**.
 |---|---|---|
 | **Open positions** | positions at most | 10 |
 | **In positions, at most** | SOL in open positions at most | 2 SOL |
-| **Per coin** | SOL in one coin at most | 0.5 SOL |
+| **Per coin** | SOL in one coin at most (with top-ups) | 0.5 SOL |
 | **Daily stop** | lost this much today — no new copies till 00:00 MSK (positions still exit) | 1 SOL |
 | **Per source a day** | a source that cost this much today is paused till 00:00 MSK | 0.5 SOL |
 | **Rugs per source a day** | after this many copies of a source that lost half or more, it is paused for the day | 2 |
 | **Keep for arb** | SOL never spent by CopyTrade, so your Arb bot keeps its fees | 0.05 SOL |
-| failed buys in a row | after 10 failed buys in a row copying pauses for 10 minutes | 10 / 10 min |
+| **Pause after failed buys** | off unless you set minutes above 0: after **Failed buys in a row** copying pauses this long; buys refused only by price (slippage) do not count | off (0 min; 10 in a row once set) |
 
 ## 7. Money: fee, network costs, rent
 
@@ -430,7 +432,7 @@ the page reloads them — edit again.
 | Copies show "slippage" refusals | the price ran above your Slippage before your buy landed | normal for hot coins; raise Slippage only if you accept worse prices |
 | Copies skipped "balance" / "keep" | SOL is below buy size + Keep for arb | top up or lower the size |
 | Copies stopped for the day | Daily stop reached, or the source paused (cost / rugs) | resumes at 00:00 MSK; adjust limits if needed |
-| Copying paused 10 minutes | 10 failed buys in a row (network trouble) | resumes by itself |
+| Copying paused after failed buys | you set **Pause after failed buys** (Limits), and that many buys in a row failed | resumes by itself; set the pause to 0 to turn it off |
 | A row stays in `sending…` for minutes | the buy did not land (network or a temporary fault) | nothing is spent; the row clears itself; copying continues |
 | A position does not sell | sale retries failed (price beyond Sell slippage, coin rugged) | use **Sell**; raise Sell slippage for illiquid coins |
 | Coin account rent not returned | the account still held another position's or another mode's tokens, so it was left open | it closes with the last sale of that coin; ~0.002 SOL |
