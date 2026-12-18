@@ -215,10 +215,13 @@ These are in the **Size & limits** group, next to SOL per buy, for each strategy
 
 Every setting of Scalper is its own — **nothing is shared with Copytrade any more** (since 23 October 2026): size,
 limits, Keep for arb, per-coin cap, fees, exits, the daily stop, start/stop. Each strategy's limits and day count only
-its own trades (ML and My coins separately).
+its own trades (ML and My coins separately). The one exception is the pause after failed buys below.
 
-**The pause after failed buys is per mode:** 10 failed buys in a row pause new buys of that mode for 10 minutes; then
-they resume by themselves. Copytrade's failures do not pause Scalper, and Scalper's do not pause Copytrade.
+**The pause after failed buys is off unless the user sets it** (since 18 December 2026). It is one setting for both
+modes: **Pause after failed buys** in the Limits block of the Copytrade tab, 0 min (off) by default. Once it is above 0,
+**Failed buys in a row** of one mode pause new buys of that mode for the set minutes; then they resume by themselves.
+Each mode counts its own failures: Copytrade's do not pause Scalper, and Scalper's do not pause Copytrade. Buys refused
+only by price (they missed the **Buy price bound**, §5) never count.
 
 ## 8. Money: fee, network costs, rent
 
@@ -270,7 +273,7 @@ twice (≈2.5%) plus the network: the bounce must be bigger than that to win.
 | already holding this coin | a position of this coin is open | nothing |
 | your daily stop was hit | the day's loss reached **Daily stop** | wait for 00:00 MSK or raise it |
 | service fee unpaid | the 1% fee could not be paid (no SOL) | top up |
-| paused after failed buys | several buys in a row failed | it resumes by itself |
+| paused after failed buys | the user set **Pause after failed buys** (Copytrade tab, Limits), and that many buys of this mode in a row failed | it resumes by itself; set the pause to 0 to turn it off |
 | Solana network pause | the network had a pause | nothing |
 | CopyTrade already holds this coin | Copytrade has an open position of the coin | nothing; modes do not mix |
 | the coin was migrating | the curve was completing | nothing |
@@ -297,7 +300,7 @@ twice (≈2.5%) plus the network: the bounce must be bigger than that to win.
 | Buys "missed" | someone was faster; the price moved past 5% | normal; costs only the network fee |
 | Buys skipped although the radar shows green | **Per coin, max** is below your size, or not enough SOL above Keep for arb | raise it or lower the size; top up |
 | A position held longer than the timer | the coin migrated to its pool; it sells there with the brain | wait, or press **sell** |
-| Status "paused after failed buys" | 10 buys in a row of this mode failed | it resumes by itself after 10 minutes |
+| Status "paused after failed buys" | the user set **Pause after failed buys** (Copytrade tab, Limits), and that many buys of this mode in a row failed | it resumes by itself after the set minutes; 0 turns the pause off |
 
 ## 13. Questions users ask
 
@@ -407,8 +410,8 @@ up only for a user who asks for it and knows their coins, and say so plainly.
 
 Both use one wallet, but every setting is separate: Scalper's **Keep for arb**, **Per coin, max** and fees are set in its
 Size & limits, Copytrade's on its own tab. Keep Scalper's Per coin above its SOL per buy, set Keep for arb in both if Arb
-runs, and leave enough SOL for both (Copytrade's size × its max positions + Scalper's). The pause after 10 failed buys
-is per mode (§7). For Copytrade's own profiles see [COPYTRADE.md](COPYTRADE.md).
+runs, and leave enough SOL for both (Copytrade's size × its max positions + Scalper's). The pause after failed buys
+is off unless set on the Copytrade tab; once set, each mode counts its own failures (§7). For Copytrade's own profiles see [COPYTRADE.md](COPYTRADE.md).
 
 ### After the values are set
 
