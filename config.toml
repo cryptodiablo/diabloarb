@@ -266,6 +266,14 @@ titan_bundle_tip_max_lamports = 200000
 # titan_bundle_region = "auto" # auto = the nearest, or ams, fra, lon, ewr, tyo, rotate
 # titan_bundle_sol_per_min = 0.001 # ladder/flow: bundles only on coins at least this hot; unset = always
 
+bifrost_bundle = false # Bifrost (Astralane's GBX builder) bundles: sendJumboBundle on an Astralane key with the feature enabled; land only in GBX validators' slots, sent only before them
+# bifrost_bundle_api_key = "" # unset: astralane_api_key
+bifrost_bundle_tip_min_lamports = 10000 # at least 1000; a higher tip is a higher place
+bifrost_bundle_tip_max_lamports = 200000
+# bifrost_bundle_cooldown_ms = 1000 # in ladder/flow this lane's own pace; at most 4 a second
+# bifrost_bundle_region = "auto" # auto = the nearest, or fr, ams, lon, ny, jp, rotate
+# bifrost_bundle_sol_per_min = 0.001 # ladder/flow: bundles only on coins at least this hot; unset = always
+
 aura = false # enable AuraBoost sender (auraboost.io; from 25 Oct 2026)
 aura_api_key = "" # Aura API key
 aura_tip_min_lamports = 1000000 # min 1 000 000

@@ -350,6 +350,7 @@ USER_CONFIG.md §7a — answer config questions from that table, never invent a 
 | BlockRazor bundles (`blockrazor_bundle`) | `blockrazor_bundle_api_key` (its own), else `blockrazor_api_key` (blockrazor.io) | nothing | From 29 Oct 2026. Tip ≥ 0.0001 SOL, pause `blockrazor_bundle_cooldown_ms`. BlockRazor switches bundles on for a key on request — off by default: every bundle refused until then. |
 | Manka (`manka`) and Manka bundles (`manka_bundle`) | `manka_api_key` (docs.manka.wtf); bundles `manka_bundle_api_key`, else the same key | sends: fee + priority; bundles: nothing | From build `d1730517d577` (25 Nov 2026). Tip ≥ 0.001 SOL (a Pro key ≥ 0.0001), one region — the nearest unless `manka_region`. Bundles need a paid plan: a free key answers `not_permitted`. |
 | Titan Builder bundles (`titan_bundle`) | none — no key or sign-up (docs.titanbuilder.xyz/solana) | nothing (all or nothing) | From build `cf7bef97945d` (18 Dec 2026). Lands only in the slots of validators connected to GBX (≈11 % of slots on 18 Dec 2026): the bot sends only while one leads within 8 slots. Tip ≥ 5 000 lamports (default 10 000) to one of Titan's 8 accounts; 5 requests a second per Titan's docs, the bot keeps to 4; the nearest of ams, fra, lon, ewr, tyo unless `titan_bundle_region`. |
+| Bifrost bundles (`bifrost_bundle`) | an Astralane API key with `sendJumboBundle` enabled (ask Astralane; `bifrost_bundle_api_key`, unset: `astralane_api_key`) | nothing (all or nothing) | From build `59a8475b7ab4` (19 Dec 2026). Astralane's GBX entry (`/gbx`, JSON-RPC `sendJumboBundle`, HTTPS). Lands only in GBX validators' slots: sent only while one leads within 8 slots, as Titan's. Tip ≥ 1 000 lamports (default 10 000) to one of Bifrost's 8 accounts; at most 4 requests a second; the nearest of fr, ams, lon, ny, jp unless `bifrost_bundle_region`. A key without the feature answers 401. |
 | Harmonic bundles | whitelisted keypair file, or nothing with `harmonic_bundle_public = true` | nothing | Price = priority. Public: lower rate limits, a bundle only when a profit is seen now. |
 | OrbitFlare Apex | `apex_api_key` | fee + priority if it lands as failed; nothing if rejected | Tip ≥ 0.001 SOL. Pick 1–2 nearest `apex_regions`. |
 | Apex bundles (`apex_bundle`) | `apex_bundle_api_key` (its own), else `apex_api_key` (OrbitFlare dashboard > Apex) | nothing | From build `67f3be5a3a43` (7 Dec 2026). On Jito's leaders only; tip ≥ 0.001 SOL, only on a win. 2 bundles a second per key: pause 500 ms unless `apex_bundle_cooldown_ms`; one region — the nearest unless `apex_bundle_region`. More keys: `apex_bundle_2` … `apex_bundle_10`. |
@@ -692,6 +693,10 @@ whole unless they remove keys first.
 - **18 Dec 2026** — Titan Builder bundles (`titan_bundle`, docs.titanbuilder.xyz/solana): no key; a bundle lands only
   in the slots of validators connected to GBX (≈11 % of slots), so the bot sends one only while such a validator leads
   within 8 slots; tips from 5 000 lamports (default 10 000), at most 4 requests a second (build `cf7bef97945d`).
+- **19 Dec 2026** — Bifrost bundles (`bifrost_bundle`): Astralane's GBX builder through its gateway (`sendJumboBundle`),
+  on an Astralane key with the feature enabled; GBX validators' slots only, as Titan's; tips from 1 000 lamports
+  (default 10 000) to Bifrost's accounts (build `59a8475b7ab4`). Same build: the bot reads a token account before sending
+  its creation, so an account that already exists is not created again.
 - **25 Nov 2026** — `markets` mode: the cut to the 64 best candidate routes keeps up to 16 of the tick coin's and of the
   first extra coin's routes whatever their rank, so a coin listed above the tick coin with many routes no longer cuts
   the tick coin out of its own shot (build `60eca4fe429f`).
