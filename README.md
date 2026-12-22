@@ -127,6 +127,8 @@ unchanged**, and the old binary updates itself to the new one on its next restar
   enabled (Astralane turns it on per key). Like Titan's, these bundles land only in GBX validators' slots, so the bot
   sends one only while such a validator leads within 8 slots; tips from 1 000 lamports (default 10 000) to Bifrost's
   accounts. Keys in USER_CONFIG.md §7 (build 59a8475b7ab4).
+- **Titan bundles land more (22 Dec 2026).** Each Titan bundle now names the pools it trades, so Titan's builder retries it
+  right after a swap on one of them in the same block. Nothing to set, `titan_bundle = true` as before (build ca55227831a2).
 - **Restart before 25 Nov 2026: pump.fun fee recipients (21 Nov 2026).** pump.fun rotates its protocol fee recipients;
   after 25 November only the 8 new ones work. Build 42f0b281481d uses the new ones (the older PumpSwap trade form needs them;
   builds before it would fail those trades after 25 Nov). Restart the bot once — it updates itself.
