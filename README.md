@@ -43,6 +43,8 @@ Sample of tx with 5.1k$ profit:
 The bot was rebuilt from scratch. **Your existing `config.toml`, `gas.json` and markets file keep working
 unchanged**, and the old binary updates itself to the new one on its next restart.
 
+- **Faster on a busy market (23 Dec 2026, build `8ddd270084be`).** Building a transaction takes less CPU when many arbs happen at
+  once, so shots leave on time — it matters most on a server with several bots. The routes it picks are the same. Nothing to set.
 - **More streams of Jito with a tip paid always, and updates for several bots on one machine (16 Dec 2026, build `bd8fecb78553`).** In ladder with
   `hot_jito_step = true`, add streams `hot_jito_step_2` … `hot_jito_step_10`: each has its own UUID, tips, threshold, pause and regions,
   what you leave out is the first stream's (USER_CONFIG.md). The streams share one nonce a coin: of the copies in flight one lands and pays

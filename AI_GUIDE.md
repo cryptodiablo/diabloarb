@@ -699,6 +699,10 @@ whole unless they remove keys first.
   its creation, so an account that already exists is not created again.
 - **22 Dec 2026** — Titan bundles name the pools they trade (`target_accounts`): the builder retries the bundle after a swap on
   one of them in the same block. Nothing to set (build `ca55227831a2`).
+- **23 Dec 2026** — less CPU per shot: on a busy market (many arbs a minute) building a transaction no longer slows down, so
+  shots leave on time. Which routes are chosen did not change. Same build: a bundle lane that had been silent for minutes no longer
+  loses its pause and rate limit after the settings are read again; the latest BisonFi and Scorch versions are built in. Nothing to
+  set (build `8ddd270084be`).
 - **25 Nov 2026** — `markets` mode: the cut to the 64 best candidate routes keeps up to 16 of the tick coin's and of the
   first extra coin's routes whatever their rank, so a coin listed above the tick coin with many routes no longer cuts
   the tick coin out of its own shot (build `60eca4fe429f`).
