@@ -57,6 +57,7 @@ way it runs at start (`📋 markets file: …`). `markets_file_order = true` ran
 ./sender wrap 0.5 [config.toml]      # 0.5 SOL -> WSOL
 ./sender unwrap 0.5 [config.toml]    # 0.5 WSOL -> SOL;  "unwrap all" = whole WSOL balance (the WSOL account stays)
 ./sender nonces close [config.toml]  # close the durable nonce accounts of the hot modes, rent back to the wallet
+./sender hub [hub.toml]              # one Geyser stream shared by all the bots of this machine (section 8a)
 ./sender update                      # update now
 ./sender version                     # show version
 ```
@@ -129,7 +130,7 @@ way it runs at start (`📋 markets file: …`). `markets_file_order = true` ran
 | `gas_file` | — | Path to `gas.json` (as given, else next to the config). |
 | `memo` | — | Optional memo text added to each transaction (for tracing). |
 | `geyser_endpoint`, `geyser_x_token` | — | Yellowstone gRPC. Without it pools are polled over `rpc` every second (works, slower). **Required for ladder/flow modes.** |
-| `geyser_accounts_per_filter` | 500 | How many pool accounts go into one Geyser subscription filter; more pools are split over several filters of one subscription. Some providers take fewer: **Chainstack — set `200`** (otherwise «Max amount of Pubkeys reached, only 200 allowed» and the stream keeps reconnecting in ladder/flow). |
+| `geyser_accounts_per_filter` | 500 | How many pool accounts go into one Geyser subscription filter; more pools are split over several filters of one subscription. Some providers take fewer: **Constant-K Blade Runner — set `100`**, **Chainstack — set `200`** (otherwise «Max amount of Pubkeys reached, only 200 allowed» and the stream keeps reconnecting in ladder/flow). |
 | `auto_unwrap`, `min_sol_amount` | `false`, — | SOL is checked every second; once SOL < `min_sol_amount` (SOL; at least ≈0.0107 is used) the whole WSOL balance is unwrapped to SOL with a priority fee, resent until it lands (the WSOL account stays). **Always on, whatever `auto_unwrap`:** below the network's rent minimum + 0.005 SOL (≈0.0057 SOL) the bot pauses sending (`PAUSED` in the minute summary) so the wallet never gets locked; with no WSOL left it asks for a top-up. |
 | `auto_close_atas` | `false` | Closes the wallet's **empty** token accounts of coins the bot sent no shot with for 24 hours (`auto_close_atas_idle_hours`, below) — the rent (≈0.0015–0.002 SOL each) returns to the wallet. The bot decides by its own record (the time of the last shot per coin, kept in `<config>.atas.json` next to the config), so it makes **no RPC requests** until there is something to close: then one read of those accounts and the close itself, up to 10 accounts a transaction, simulated first. Checked 3 minutes after the start, then hourly. An empty account found at the start that the record does not know waits its 24 hours from that moment. Never touched: an account holding any amount of a coin, WSOL/USDC/USDT, a frozen account. A coin that returns gets its account created again before its next shot. |
 | `auto_close_atas_idle_hours` | `24` | With `auto_close_atas = true`: after how many hours without a shot a coin's empty token account counts as idle and is closed — `1` on a small balance gets the rent back the same hour (from 1; less is read as 1; fractions allowed, `2.5`). The check stays hourly. From build `66352cb6b2d0`, 20 Oct 2026. |
@@ -591,6 +592,45 @@ helius_bundle_cooldown_ms = 100
 # nonce_accounts = ["…", "…"]   # your own nonce accounts (authority = this wallet) instead of creating new ones
 # arb_sources_file = "my-bots.txt"
 ```
+
+## 8a. Several bots on one Geyser stream: `sender hub`
+
+From build `2ff4a4a6d034`. In ladder and flow every bot opens a stream of its own, and the bots of one machine mostly read the same
+pools. The hub opens one stream and gives each bot only what that bot asked for. Measured on 24 Dec 2026, 7 bots with
+the same settings: together 2.8 MB/s from the hub, and the hub took 0.5 MB/s from the provider. Bots that watch different coins
+share less.
+
+1. Next to the binary make `hub.toml` with your provider's address, your token and your plan's limits:
+
+   ```toml
+   geyser_endpoint = "https://your-yellowstone-endpoint"
+   geyser_x_token = "your-token"
+   geyser_accounts_per_filter = 100   # your plan's limit; default 500 (Constant-K Blade Runner 100, Chainstack 200)
+   geyser_filters_per_stream = 15     # your plan's limit; default 10 (Constant-K Blade Runner 15)
+   ```
+
+2. Start it and keep it running (systemd, tmux): `./sender hub hub.toml`. It listens on `127.0.0.1:10011`; another address:
+   `--listen HOST:PORT`. The hub asks the bots for no token, so do not open its port to the internet.
+3. In each bot's environment set a backup, so that the bots do not all depend on the hub:
+   `DIABLO_GEYSER_BACKUP=<address>` and `DIABLO_GEYSER_BACKUP_TOKEN=<token>`. Your provider's own address covers the hub stopping; a
+   second provider's address also covers an outage at the first one.
+4. In each bot's `config.toml` set `geyser_endpoint = "http://127.0.0.1:10011"`, remove `geyser_x_token`, restart the bot.
+   Keep `geyser_accounts_per_filter` there with the backup's limit: on the backup the bot subscribes to the provider itself.
+
+**Tested so far:** up to 8 bots on one hub, in a quiet hour. Move a larger group over in steps, a few bots at a time, and watch the hub's
+log at your busiest hour before adding more.
+
+- **More accounts than one stream takes** (filters × accounts, 1 500 on Blade Runner) go to a second stream, and so on; the hub
+  opens them itself, up to 16.
+- **If the hub stops**, a bot with a backup goes to it and returns when the hub is up again. Each bot then takes a stream of its own, so
+  check that your plan has room for them. A bot without a backup has no data until the hub is back.
+- **A break at the provider reaches every bot of the hub at once.** They reconnect and read their accounts again over `rpc`, so a
+  slow or limited `rpc` shows here first. With a stream per bot a break costs only that bot.
+- **To go back** set the provider's address and token in `config.toml` again and restart the bot.
+- Log: `📡 Geyser stream: subscribed` — connected; `📊 Hub: 6 bots, 1020 accounts over 1 upstream stream(s)` — once a minute; a line
+  ending in `if this repeats, check the address, geyser_x_token and your plan's limits` — the provider refused.
+
+Modes: ladder, flow, and markets with Geyser. Bots on another machine need a private network to the hub.
 
 ## 9. Log lines
 

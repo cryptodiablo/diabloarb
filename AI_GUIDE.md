@@ -110,7 +110,7 @@ last value). Keys and defaults: USER_CONFIG.md.
   ```toml
   geyser_endpoint = "https://your-yellowstone-endpoint"
   geyser_x_token = "your-token"     # keep secret
-  # geyser_accounts_per_filter = 200  # Chainstack: at most 200 accounts a filter (default 500)
+  # geyser_accounts_per_filter = 200  # Chainstack 200, Constant-K Blade Runner 100 (default 500)
   mode = "ladder"
   hot_sol_per_min = 0.03            # lower = more active, higher = pickier
   helius = true                     # step-2 senders: add the ones you have keys for
@@ -462,7 +462,7 @@ Open the signature on solscan.io / solana.fm.
 | `❌ token accounts not created: <where>: <why>` | One copy was refused, the others may have landed: `jito: http status 429` is Jito's limit without a key and is harmless. Only if `🪙 Creating token accounts…` keeps repeating: `send_rpcs` must accept transactions and the wallet needs SOL. Do not close token accounts of coins the bot is shooting. |
 | Harmonic bundles stop | Usually markets not loaded (`0 groups`) — the minute summary tells why. Check the keypair is whitelisted (or use `harmonic_bundle_public = true`: no key; then few bundles is normal — one goes only when a profit is seen). |
 | `⚠️ mode = … needs Geyser` | Ladder/flow need `geyser_endpoint`; the bot fell back to markets. |
-| Geyser errors / reconnects | Endpoint or `geyser_x_token` wrong, or the provider limits streams. |
+| Geyser errors / reconnects | Endpoint or `geyser_x_token` wrong, or the provider limits streams. Accounts a filter over the plan's limit: `geyser_accounts_per_filter` (Constant-K Blade Runner 100, Chainstack 200). Many bots on one machine: one shared stream, `./sender hub` (USER_CONFIG.md §8a). |
 | Lots of `0x7 NoProfit` | Normal in moderation; reduce priority/pace, add bundle lanes. |
 | No wins for hours | Normal at times; wins come in bursts on hot coins. Check the bot actually sends (minute summary). |
 | Fees outrun profit | §6: lower priority, slower loops, drop always-landing lanes, bundles, ladder. |
@@ -703,6 +703,9 @@ whole unless they remove keys first.
   shots leave on time. Which routes are chosen did not change. Same build: a bundle lane that had been silent for minutes no longer
   loses its pause and rate limit after the settings are read again; the latest BisonFi and Scorch versions are built in. Nothing to
   set (build `8ddd270084be`).
+- **24 Dec 2026** — `./sender hub hub.toml`: one Geyser stream shared by all the bots of a machine (USER_CONFIG.md §8a). In this build shots
+  are built as before 23 Dec: the 23 Dec changes (less CPU per shot, the bundle lane's pause) are left out while we compare the two
+  versions. The latest BisonFi versions are built in (build `2ff4a4a6d034`).
 - **25 Nov 2026** — `markets` mode: the cut to the 64 best candidate routes keeps up to 16 of the tick coin's and of the
   first extra coin's routes whatever their rank, so a coin listed above the tick coin with many routes no longer cuts
   the tick coin out of its own shot (build `60eca4fe429f`).

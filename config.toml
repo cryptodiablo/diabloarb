@@ -34,7 +34,7 @@ gas_file = "gas.json" # runtime vars JSON file (for {var} placeholders)
 # Required for mode = "ladder" / "flow".
 # geyser_endpoint = "https://your-geyser:443"
 # geyser_x_token = "your-token"
-# geyser_accounts_per_filter = 200   # Chainstack takes at most 200 accounts a filter (default 500)
+# geyser_accounts_per_filter = 200   # your plan's limit (default 500): Chainstack 200, Constant-K Blade Runner 100
 
 spam_rpc = true # enable main RPC send loop
 # any_profit = false # leave a profit smaller than the copy's own fee (default true: an RPC copy pays its fee either way, so it takes any profit; build 6a9956982a90+)
