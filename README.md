@@ -49,7 +49,8 @@ unchanged**, and the old binary updates itself to the new one on its next restar
   Setup: [USER_CONFIG.md](USER_CONFIG.md), section 8a.
 - **Faster on a busy market (23 Dec 2026, build `8ddd270084be`).** Building a transaction takes less CPU when many arbs happen at
   once, so shots leave on time — it matters most on a server with several bots. The routes it picks are the same. Nothing to set.
-  Build `2ff4a4a6d034` does not have this change: there shots are built as before 23 Dec while we compare the two versions.
+  Build `2ff4a4a6d034` (24 Dec) did not have this change while we compared the two versions: 24 hours, 43 bots each, 251 arbs with it and
+  243 without. From build `ebcf157599e8` (25 Dec) it is back, together with `./sender hub`.
 - **More streams of Jito with a tip paid always, and updates for several bots on one machine (16 Dec 2026, build `bd8fecb78553`).** In ladder with
   `hot_jito_step = true`, add streams `hot_jito_step_2` … `hot_jito_step_10`: each has its own UUID, tips, threshold, pause and regions,
   what you leave out is the first stream's (USER_CONFIG.md). The streams share one nonce a coin: of the copies in flight one lands and pays
@@ -358,8 +359,9 @@ senders once you see wins.
 
 - **Один поток Geyser на все боты машины (24.12.2026, сборка `2ff4a4a6d034`).** В ladder и flow каждый бот открывает свой поток. Теперь
   `./sender hub hub.toml` открывает один и раздаёт его всем: 7 ботов с одинаковыми настройками брали у раздатчика 2,8 МБ/с, а он у поставщика —
-  0,5 МБ/с. Пределы тарифа задаются в `hub.toml`. Для одного-двух ботов это не нужно. В этой сборке выстрелы собираются так же, как до
-  23 декабря: правку того дня (меньше нагрузки на процессор) мы пока сравниваем с прежней версией.
+  0,5 МБ/с. Пределы тарифа задаются в `hub.toml`. Для одного-двух ботов это не нужно. В той сборке выстрелы собирались так же, как до
+  23 декабря: правку того дня (меньше нагрузки на процессор) мы сутки сравнивали с прежней версией, по 43 бота — 251 арб с правкой, 243 без неё.
+  Со сборки `ebcf157599e8` (25.12.2026) правка снова в боте.
   Настройка: [USER_CONFIG.md](USER_CONFIG.md), раздел 8a.
 - **Ещё потоки Jito с чаевыми всегда и обновление нескольких ботов на одной машине (16.12.2026, сборка `bd8fecb78553`).** В ladder при
   `hot_jito_step = true` можно добавить потоки `hot_jito_step_2` … `hot_jito_step_10`: у каждого свой UUID, чаевые, порог, пауза и

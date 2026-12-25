@@ -146,14 +146,14 @@ last value). Keys and defaults: USER_CONFIG.md.
 |---|---|
 | **SOL** | Network fees, priority fees, tips, account rent. Must never run out. |
 | **WSOL / USDC / USDT** | Trading capital. Profit lands here (`✅ [n] Success!`). |
-| **Token accounts** | One per coin the bot trades (created automatically): ≈0.002 SOL rent each, Token-2022 coins a bit more. |
+| **Token accounts** | One per coin the bot trades (created automatically): ≈0.00075 SOL rent each, Token-2022 coins a bit more. |
 | **Durable nonces** | Hot modes create 32 nonce accounts, ≈0.00145 SOL each (≈0.046 SOL total). |
 
 - **Rent is not lost**; it returns when an account is closed. A busy bot can hold 0.1–0.4 SOL in token-account rent
   after a day or two — so "SOL + WSOL" can look lower than expected while profit is positive.
 - **Getting rent back:** `./sender nonces close` (stop the bot first; hot modes recreate them on the next start).
   Empty token accounts: `spl-token accounts` lists them, `spl-token close --address <ACCOUNT>` closes an empty one
-  (Solana CLI tools). The bot recreates an account (≈0.002 SOL) when it trades that coin again. No built-in command yet.
+  (Solana CLI tools). The bot recreates an account (≈0.00075 SOL) when it trades that coin again. No built-in command yet.
 - **Commands:** `./sender wrap 0.5` (SOL → WSOL), `./sender unwrap 0.5`, `./sender unwrap all` (all WSOL → SOL; the WSOL
   account stays). A config path may be added: `./sender unwrap config.toml all`.
 - **SOL reserve and auto-unwrap (always on):** SOL is checked every second. Below the network minimum for a wallet
@@ -162,7 +162,7 @@ last value). Keys and defaults: USER_CONFIG.md.
   SOL < `min_sol_amount` (at least ≈0.0107 SOL) the whole WSOL is unwrapped automatically, with a priority fee, resent
   until it lands.
 - **Idle token accounts (`auto_close_atas = true`, off by default):** every coin the bot shoots needs a token account
-  (rent ≈0.0015–0.002 SOL). With the key on, empty accounts of coins not shot for 24 hours (`auto_close_atas_idle_hours`,
+  (rent ≈0.00075 SOL). With the key on, empty accounts of coins not shot for 24 hours (`auto_close_atas_idle_hours`,
   from 1 — e.g. `1` on a small balance) are closed and the rent returns
   (`🧹 Closed N idle token account(s) … SOL back`). The bot goes by its own record of shots (`<config>.atas.json`) and
   asks the RPC nothing until there is something to close. Accounts holding any coin and WSOL/USDC/USDT are never
@@ -251,7 +251,7 @@ the same transaction (Meteora DLMM Pro, DAMM v2 and others). Look at the token b
   over the last 15 s, 150 s and 30 min. Each shot is the best single transaction by those scores per account taken —
   routes of any coin, not only of the top coins; a second coin goes in when it fits, else more routes of the first; the
   set changes only when the scores do. Before 8 October only the top coins of the last minutes could be in a shot.
-  `route_memory = false` brings that back. More coins in the shots mean more token accounts (≈0.002 SOL rent each, §4).
+  `route_memory = false` brings that back. More coins in the shots mean more token accounts (≈0.00075 SOL rent each, §4).
   **Route length (`max_hops`, 4 by default, 2–5; every mode):** a shot lists routes of up to four pools — the loops through a second
   base, e.g. SOL → USDC → coin A → coin B → SOL — and a remembered route is recognised whichever base the other bot
   started it from. Longer routes ask a higher compute-unit limit; `max_hops = 3` keeps the shots as before.
@@ -562,7 +562,7 @@ whole unless they remove keys first.
 - **How much capital?** Your WSOL/USDC/USDT; with `flashloan = true` the vault lends extra inside each transaction,
   so even a small wallet can execute large routes.
 - **Is my key safe?** It stays on your server; the bot signs locally and never sends the key anywhere.
-- **Why so many token accounts?** One per coin traded; ≈0.002 SOL rent each, returned when closed (§4).
+- **Why so many token accounts?** One per coin traded; ≈0.00075 SOL rent each, returned when closed (§4).
 - **Net is positive but my balance went down?** Rent in token/nonce accounts (§4) — the dashboard shows it as `+X rent`.
 - **Why many failed transactions?** `0x7 NoProfit` = someone took the opportunity first (§10); they cost fee + priority.
 - **Why do I see wins with a red total?** The win is smaller than the network fee, and that fee is paid either way; an empty
@@ -704,8 +704,10 @@ whole unless they remove keys first.
   loses its pause and rate limit after the settings are read again; the latest BisonFi and Scorch versions are built in. Nothing to
   set (build `8ddd270084be`).
 - **24 Dec 2026** — `./sender hub hub.toml`: one Geyser stream shared by all the bots of a machine (USER_CONFIG.md §8a). In this build shots
-  are built as before 23 Dec: the 23 Dec changes (less CPU per shot, the bundle lane's pause) are left out while we compare the two
-  versions. The latest BisonFi versions are built in (build `2ff4a4a6d034`).
+  are built as before 23 Dec. The latest BisonFi versions are built in (build `2ff4a4a6d034`).
+- **25 Dec 2026** — the 23 Dec changes are back (less CPU per shot, the bundle lane's pause and rate limit), together with `./sender hub`.
+  We compared the two versions for 24 hours, 43 bots each: 251 arbs with the changes, 243 without. The routes did not change. Nothing
+  to set (build `ebcf157599e8`).
 - **25 Nov 2026** — `markets` mode: the cut to the 64 best candidate routes keeps up to 16 of the tick coin's and of the
   first extra coin's routes whatever their rank, so a coin listed above the tick coin with many routes no longer cuts
   the tick coin out of its own shot (build `60eca4fe429f`).

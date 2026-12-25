@@ -88,7 +88,7 @@ problem reports: Telegram bot [@diablo_support_bot](https://t.me/diablo_support_
 
 ## 4. SOL, rent, token accounts and nonces
 
-- **Lots of token accounts / nonce accounts ate my SOL.** It is rent, not a loss: ≈0.002 SOL per token account (one
+- **Lots of token accounts / nonce accounts ate my SOL.** It is rent, not a loss: ≈0.00075 SOL per token account (one
   per coin the bot traded), ≈0.00145 SOL per durable nonce (hot modes keep 32, ≈0.046 SOL). It returns when an account
   is closed.
 - **Close idle token accounts / "Close after".** With `auto_close_atas = true` (dashboard: Limits → Close idle token
